@@ -1,25 +1,37 @@
-import { useEffect } from "react";
-import { useChatStore } from "../store";
-import { Topbar } from "./Topbar";
-import { Hero } from "./Hero";
-import { Thread } from "./Thread";
-import { Composer } from "./Composer";
+import { useEffect, useRef } from 'react'
+import { useChatStore } from '@/store'
+import { useReducedMotion } from 'motion/react'
+import { useTranslations } from 'use-intl'
+import { Topbar } from './Topbar'
+import { Hero } from './Hero'
+import { Thread } from './Thread'
+import { Composer } from './Composer'
 
 export function ChatPage() {
-  const turns = useChatStore((s) => s.turns);
+  const endRef = useRef<HTMLDivElement>(null)
+  const turns = useChatStore(s => s.turns)
+  const reducedMotion = useReducedMotion()
+  const tMetadata = useTranslations('metadata')
+  const tA11y = useTranslations('a11y')
 
   useEffect(() => {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  }, [turns]);
+    endRef.current?.scrollIntoView({
+      block: 'end',
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    })
+  }, [turns, reducedMotion])
 
   return (
-    <>
+    <main aria-label={tA11y('mainLabel')} className="pb-10">
+      <title>{tMetadata('title')}</title>
+      <meta name="description" content={tMetadata('description')} />
       <Topbar />
       <Hero />
-      <div className="max-w-[1100px] mx-auto px-10 pb-10">
+      <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <Thread />
         <Composer />
+        <div ref={endRef} aria-hidden="true" />
       </div>
-    </>
-  );
+    </main>
+  )
 }

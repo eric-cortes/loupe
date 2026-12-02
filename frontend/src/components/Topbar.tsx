@@ -1,16 +1,24 @@
-import { useTranslation } from "react-i18next";
+import { useTranslations } from 'use-intl'
 
 export function Topbar() {
-  const { t } = useTranslation();
+  const tNav = useTranslations('nav')
+  const tMetadata = useTranslations('metadata')
+  const tA11y = useTranslations('a11y')
   return (
-    <div className="flex justify-between items-center px-10 py-5 border-b border-line">
-      <div className="font-serif font-semibold text-lg tracking-tight">
-        loupe<span className="text-brand">.</span>
+    <header className="flex items-center justify-between border-b border-line px-6 py-5 sm:px-10">
+      <div className="font-serif text-lg font-semibold tracking-tight">
+        {tMetadata('appTitle')}
+        <span aria-hidden="true" className="text-brand">
+          .
+        </span>
       </div>
-      <nav className="flex gap-[22px] text-[0.78rem] text-ink-muted uppercase tracking-[0.08em]">
-        <span>{t("nav.archive")}</span>
-        <span>{t("nav.curator")}</span>
+      <nav
+        aria-label={tA11y('topnavLabel')}
+        className="flex gap-5 text-xs uppercase tracking-wider text-ink-muted"
+      >
+        <span>{tNav('archive')}</span>
+        <span>{tNav('curator')}</span>
       </nav>
-    </div>
-  );
+    </header>
+  )
 }

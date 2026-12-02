@@ -1,0 +1,6 @@
+{
+  "network": "Couldn't reach the curator. Check your connection and try again.",
+  "server": "The curator couldn't answer (error {status}). Please try again.",
+  "loadingAnnouncement": "The curator is thinking",
+  "errorAnnouncement": "The curator failed to answer"
+}

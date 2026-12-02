@@ -1,58 +1,56 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  --canvas: 255 255 255;
-  --surface: 244 243 241;
-  --line: 228 225 220;
-  --ink: 23 20 15;
-  --ink-muted: 133 128 122;
-  --brand: 255 90 46;
-  --brand-strong: 232 72 31;
-  --brand-soft: 255 210 191;
-  --danger: 196 52 28;
-}
+@theme {
+  --color-canvas: rgb(255 255 255);
+  --color-surface: rgb(244 243 241);
+  --color-line: rgb(228 225 220);
+  --color-ink: rgb(23 20 15);
+  --color-ink-muted: rgb(107 102 95);
+  --color-brand: rgb(255 90 46);
+  --color-action: rgb(194 65 12);
+  --color-action-hover: rgb(154 52 18);
+  --color-action-fg: rgb(255 255 255);
+  --color-brand-ink: rgb(184 71 31);
+  --color-brand-soft: rgb(255 210 191);
+  --color-danger: rgb(196 52 28);
 
-html,
-body,
-#root {
-  height: 100%;
-}
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 
-body {
-  margin: 0;
-  @apply bg-canvas text-ink font-sans;
-}
+  --color-match-plum: rgb(122 44 34);
+  --color-match-forest: rgb(44 74 62);
+  --color-match-indigo: rgb(58 58 107);
+  --color-match-ochre: rgb(107 74 44);
+  --color-match-violet: rgb(74 44 94);
+  --color-match-sea: rgb(44 74 94);
+  --color-match-wine: rgb(94 44 58);
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  --animate-rise: rise 0.4s ease both;
+  --animate-dot: bounce-dot 1.1s infinite ease-in-out;
+  --animate-dot-2: bounce-dot 1.1s 0.15s infinite ease-in-out;
+  --animate-dot-3: bounce-dot 1.1s 0.3s infinite ease-in-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.msg-rise {
-  animation: rise 0.4s ease both;
-}
-
-@keyframes bounce-dot {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.4;
+  @keyframes bounce-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.4;
+    }
+    30% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
   }
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
-}
-
-.dot {
-  animation: bounce-dot 1.1s infinite ease-in-out;
 }

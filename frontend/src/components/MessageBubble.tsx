@@ -1,9 +1,9 @@
 export function MessageBubble({ content }: { content: string }) {
   return (
-    <div className="msg-rise">
-      <div className="inline-block bg-surface border border-line rounded-[10px] px-4 py-[11px] text-[0.92rem] text-ink">
+    <div className="motion-safe:animate-rise">
+      <div className="inline-block rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink">
         {content}
       </div>
     </div>
-  );
+  )
 }
