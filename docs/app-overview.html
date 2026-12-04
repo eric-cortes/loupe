@@ -786,10 +786,11 @@
               <span class="num">1</span>
               <h2>Shell and introduction</h2>
               <p>
-                <code>router.tsx</code> defines one <code>/</code> route.
-                <code>AppLayout</code> wraps it in internationalization and motion providers.
-                <code>Topbar</code> shows the brand and Archive / Curator text labels, not separate
-                page links. <code>Hero</code> explains the brief-driven workflow.
+                <code>frontend/src/routes/</code> defines one <code>/</code> route via TanStack
+                Router file-based routing. <code>AppLayout</code> wraps it in internationalization
+                and motion providers. <code>Topbar</code> shows the brand and Archive / Curator text
+                labels, not separate page links. <code>Hero</code> explains the brief-driven
+                workflow.
               </p>
               <p class="small">
                 <b>Uses:</b> <span class="t">TanStack Router</span>, <span class="t">use-intl</span>
@@ -1068,7 +1069,7 @@
                 <code>frontend/src/i18n/messages.ts</code> imports namespaces from
                 <code>frontend/messages/en/</code>: nav, hero, composer, inspector, match, error,
                 metadata, a11y. <code>AppIntlProvider</code> supplies locale <code>en</code>;
-                components use translation hooks. <code>ChatPage</code> renders React 19
+                components use translation hooks. The <code>/</code> route renders React 19
                 <code>title</code> and <code>meta</code> elements, hoisted without DOM mutation.
                 There is no locale routing.
               </p>
@@ -1278,7 +1279,10 @@
               <h2>Browser application</h2>
               <ul>
                 <li><code>frontend/src/main.tsx</code>: browser root.</li>
-                <li><code>frontend/src/router.tsx</code>: route tree.</li>
+                <li>
+                  <code>frontend/src/routes/</code>: TanStack Router file-based routes (route tree
+                  generated in <code>frontend/src/routeTree.gen.ts</code>).
+                </li>
                 <li><code>frontend/src/components/</code>: chat and shell.</li>
                 <li>
                   <code>frontend/src/components/UI/</code>: <code>Button.tsx</code> /

@@ -22,3 +22,4 @@ test-results
 .turbo
 .vercel
 next-env.d.ts
+frontend/src/routeTree.gen.ts

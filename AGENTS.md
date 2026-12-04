@@ -10,6 +10,8 @@ semantic search over a Postgres/pgvector archive and answers conversationally wi
 frames. The frontend is a single-page React chat UI (Vite + Tailwind 4 + Base UI); the Python
 FastAPI API serves both `/chat` and the built frontend from `api/static`.
 
+- Frontend routes: TanStack Router file-based directory routes in `frontend/src/routes/` (plugin in `vite.config.ts`); each page's code lives in its route file; `frontend/src/routeTree.gen.ts` is generated on dev/build, committed, never edited; non-route files there start with `-`.
+
 ## Commands
 
 - This is a **pnpm workspace**. Use pnpm only (`pnpm`, `pnpm exec`, `pnpm dlx`); never npm, npx or yarn. Node 26 comes

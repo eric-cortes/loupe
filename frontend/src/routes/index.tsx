@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
 import { useChatStore } from '@/store'
 import { useReducedMotion } from 'motion/react'
 import { useTranslations } from 'use-intl'
-import { Topbar } from './Topbar'
-import { Hero } from './Hero'
-import { Thread } from './Thread'
-import { Composer } from './Composer'
+import { Topbar } from '@/components/Topbar'
+import { Hero } from '@/components/Hero'
+import { Thread } from '@/components/Thread'
+import { Composer } from '@/components/Composer'
 
-export function ChatPage() {
+export const Route = createFileRoute('/')({ component: ChatPage })
+
+function ChatPage() {
   const endRef = useRef<HTMLDivElement>(null)
   const turns = useChatStore(s => s.turns)
   const reducedMotion = useReducedMotion()
