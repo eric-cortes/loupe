@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { AssistantTurn } from './AssistantTurn'
-import type { Turn } from '@/types'
+import type { Turn } from '@/lib/types'
 import { renderWithIntl } from '../../tests/test-providers'
 
 describe('AssistantTurn', () => {

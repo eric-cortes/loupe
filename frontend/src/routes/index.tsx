@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useChatStore } from '@/store'
+import { useChatStore } from '@/lib/stores/store'
 import { useReducedMotion } from 'motion/react'
 import { useTranslations } from 'use-intl'
 import { Topbar } from '@/components/Topbar'

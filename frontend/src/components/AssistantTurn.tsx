@@ -1,4 +1,4 @@
-import type { Turn } from '@/types'
+import type { Turn } from '@/lib/types'
 import { useTranslations } from 'use-intl'
 import { MatchCard } from './MatchCard'
 

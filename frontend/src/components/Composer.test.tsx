@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { Composer } from './Composer'
-import { useChatStore } from '@/store'
+import { useChatStore } from '@/lib/stores/store'
 import { renderWithIntl } from '../../tests/test-providers'
 
-vi.mock('@/store', async importOriginal => {
-  const actual = await importOriginal<typeof import('@/store')>()
+vi.mock('@/lib/stores/store', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/lib/stores/store')>()
   return actual
 })
 

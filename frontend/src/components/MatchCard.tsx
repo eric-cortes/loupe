@@ -1,4 +1,4 @@
-import type { Match } from '@/types'
+import type { Match } from '@/lib/types'
 import { cn, type ClassValue } from '@/lib/cn'
 import { colorClassFor } from '@/lib/color-class'
 import { useTranslations } from 'use-intl'

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { MatchCard } from './MatchCard'
-import type { Match } from '@/types'
+import type { Match } from '@/lib/types'
 import { renderWithIntl } from '../../tests/test-providers'
 
 const base: Match = {

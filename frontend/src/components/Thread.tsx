@@ -1,4 +1,4 @@
-import { useChatStore } from '@/store'
+import { useChatStore } from '@/lib/stores/store'
 import { useTranslations } from 'use-intl'
 import { MessageBubble } from './MessageBubble'
 import { AssistantTurn } from './AssistantTurn'

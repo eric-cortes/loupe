@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useChatStore } from '@/store'
+import { useChatStore } from '@/lib/stores/store'
 import { useTranslations } from 'use-intl'
 import { Button } from './UI'
 import { Textarea } from './UI'

@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatResponse } from '@/types'
+import type { ChatMessage, ChatResponse } from '@/lib/types'
 
 export class ChatApiError extends Error {
   status: number

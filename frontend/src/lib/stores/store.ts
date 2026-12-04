@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { sendChat, ChatApiError } from '@/api/client'
-import type { Turn } from '@/types'
+import type { Turn } from '@/lib/types'
 
 let nextId = 0
 const makeId = () => String(nextId++)
