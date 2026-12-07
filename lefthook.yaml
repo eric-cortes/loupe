@@ -1,0 +1,21 @@
+pre-commit:
+  parallel: false
+  commands:
+    commit-safety:
+      run: node scripts/check-commit-safety.mjs
+    format:
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint-fix:
+      root: 'frontend/'
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs}'
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+    tailwind:
+      run: pnpm check:tailwind
+
+pre-push:
+  parallel: false
+  commands:
+    validate:
+      run: pnpm validate

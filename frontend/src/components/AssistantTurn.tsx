@@ -1,48 +1,72 @@
-import { useTranslation } from "react-i18next";
-import type { Turn } from "../types";
-import { MatchCard } from "./MatchCard";
+import type { Turn } from '@/lib/types'
+import { useTranslations } from 'use-intl'
+import { MatchCard } from './MatchCard'
 
 function Dots() {
+  const t = useTranslations('error')
   return (
-    <span className="inline-flex gap-1 items-center h-[14px]">
-      <span className="dot w-1.5 h-1.5 rounded-full bg-ink-muted" style={{ animationDelay: "0s" }} />
-      <span className="dot w-1.5 h-1.5 rounded-full bg-ink-muted" style={{ animationDelay: "0.15s" }} />
-      <span className="dot w-1.5 h-1.5 rounded-full bg-ink-muted" style={{ animationDelay: "0.3s" }} />
+    <span role="status" aria-live="polite" className="inline-flex h-3.5 items-center gap-1">
+      <span className="sr-only">{t('loadingAnnouncement')}</span>
+      <span
+        aria-hidden="true"
+        className="motion-safe:animate-dot h-1.5 w-1.5 rounded-full bg-ink-muted"
+      />
+      <span
+        aria-hidden="true"
+        className="motion-safe:animate-dot-2 h-1.5 w-1.5 rounded-full bg-ink-muted"
+      />
+      <span
+        aria-hidden="true"
+        className="motion-safe:animate-dot-3 h-1.5 w-1.5 rounded-full bg-ink-muted"
+      />
     </span>
-  );
+  )
 }
 
 export function AssistantTurn({ turn }: { turn: Turn }) {
-  const { t } = useTranslation();
+  const tInspector = useTranslations('inspector')
+  const tMatch = useTranslations('match')
+  const tError = useTranslations('error')
 
   if (turn.loading) {
     return (
-      <div className="msg-rise max-w-[1100px] mx-auto px-10">
-        <Dots />
+      <div className="motion-safe:animate-rise">
+        <div className="mx-auto max-w-6xl px-6 sm:px-10">
+          <Dots />
+        </div>
       </div>
-    );
+    )
   }
 
   if (turn.error) {
     return (
-      <div className="msg-rise max-w-[1100px] mx-auto px-10">
-        <span className="text-danger text-[0.9rem]">{turn.error}</span>
+      <div className="motion-safe:animate-rise">
+        <div className="mx-auto max-w-6xl px-6 sm:px-10">
+          <span role="alert">
+            <span className="sr-only">{tError('errorAnnouncement')}</span>
+            <span className="text-sm text-danger">
+              {turn.error.status === 0
+                ? tError('network')
+                : tError('server', { status: turn.error.status })}
+            </span>
+          </span>
+        </div>
       </div>
-    );
+    )
   }
 
   return (
-    <div className="msg-rise">
-      <div className="max-w-[1100px] mx-auto px-10">
-        <div className="font-serif text-xl leading-relaxed font-normal max-w-[68ch] mb-[18px]">
+    <div className="motion-safe:animate-rise">
+      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+        <div className="mb-5 max-w-prose font-serif text-xl leading-relaxed font-normal">
           {turn.content}
         </div>
       </div>
 
       {turn.matches && turn.matches.length > 0 && (
-        <div className="px-10">
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5">
-            {turn.matches.map((m) => (
+        <div className="px-6 sm:px-10">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            {turn.matches.map(m => (
               <MatchCard key={m.id} match={m} />
             ))}
           </div>
@@ -50,14 +74,19 @@ export function AssistantTurn({ turn }: { turn: Turn }) {
       )}
 
       {turn.structured_calls && turn.structured_calls.length > 0 && (
-        <div className="max-w-[1100px] mx-auto px-10 mt-[18px]">
-          <div className="font-mono text-[0.72rem] text-[#b8471f] bg-brand/[0.06] border border-brand-soft rounded-lg px-3 py-2.5 mb-[18px] whitespace-pre-wrap">
-            {t("inspector.title")}
-            {"\n"}
+        <div className="mx-auto mt-5 max-w-6xl px-6 sm:px-10">
+          <div className="rounded-lg border border-brand-soft bg-brand/5 px-3 py-2.5 font-mono text-xs whitespace-pre-wrap text-brand-ink">
+            {tInspector('title')}
+            {'\n'}
             {JSON.stringify(turn.structured_calls, null, 2)}
           </div>
         </div>
       )}
+      <span className="sr-only">
+        {turn.matches && turn.matches.length > 0
+          ? tMatch('matchesFound', { count: turn.matches.length })
+          : ''}
+      </span>
     </div>
-  );
+  )
 }

@@ -1,53 +1,53 @@
-import { useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useChatStore } from "../store";
+import { useRef, useState } from 'react'
+import { useChatStore } from '@/lib/stores/store'
+import { useTranslations } from 'use-intl'
+import { Button } from './UI'
+import { Textarea } from './UI'
 
 export function Composer() {
-  const { t } = useTranslation();
-  const [text, setText] = useState("");
-  const sending = useChatStore((s) => s.sending);
-  const sendMessage = useChatStore((s) => s.sendMessage);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const t = useTranslations('composer')
+  const [text, setText] = useState('')
+  const sending = useChatStore(s => s.sending)
+  const sendMessage = useChatStore(s => s.sendMessage)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = text.trim();
-    if (!trimmed || sending) return;
-    setText("");
-    await sendMessage(trimmed);
-    textareaRef.current?.focus();
-  };
+    e.preventDefault()
+    const trimmed = text.trim()
+    if (!trimmed || sending) return
+    setText('')
+    await sendMessage(trimmed)
+    textareaRef.current?.focus()
+  }
 
   return (
-    <div
-      className="fixed bottom-0 inset-x-0 z-20"
-      style={{ background: "linear-gradient(180deg, transparent, rgb(var(--canvas)) 30%)" }}
-    >
+    <div className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-b from-transparent to-canvas to-30%">
       <form
         onSubmit={submit}
-        className="flex gap-[10px] pt-5 pb-7 max-w-[1100px] mx-auto px-10"
+        aria-label={t('label')}
+        className="mx-auto flex max-w-6xl gap-2.5 px-6 pt-5 pb-7 sm:px-10"
       >
-        <textarea
+        <Textarea
           ref={textareaRef}
           rows={2}
+          name="brief"
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-            e.preventDefault();
-            e.currentTarget.form?.requestSubmit();
+          onValueChange={setText}
+          onKeyDown={e => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            e.currentTarget.form?.requestSubmit()
           }}
-          placeholder={t("composer.placeholder")}
-          className="flex-1 px-[18px] py-[15px] text-[0.95rem] font-sans rounded-xl border border-line bg-surface text-ink resize-none transition-colors focus:outline-none focus:border-brand-soft placeholder:text-ink-muted"
-        />
-        <button
-          type="submit"
+          placeholder={t('placeholder')}
+          label={t('label')}
+          instructions={t('instructions')}
           disabled={sending}
-          className="px-[26px] text-[0.9rem] font-semibold rounded-xl border-none bg-brand text-white cursor-pointer transition-colors hover:enabled:bg-brand-strong disabled:bg-line disabled:text-ink-muted disabled:cursor-default"
-        >
-          {t("composer.send")}
-        </button>
+          className="flex-1"
+        />
+        <Button type="submit" size="lg" loadingLabel={t('sending')} loading={sending}>
+          {t('send')}
+        </Button>
       </form>
     </div>
-  );
+  )
 }

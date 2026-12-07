@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loupe · How it works</title>
+    <!-- Favicon: links to the app's own icon file, so there is only one. Next.js: ../app/icon.svg. Other apps: ../public/favicon.svg. -->
+    <link rel="icon" type="image/svg+xml" href="../frontend/public/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10141c;
+        --panel: #191f2b;
+        --line: #3c4960;
+        --text: #eef2fa;
+        --muted: #b2bfd3;
+        --ask: #edb891;
+        --records: #9cc9ff;
+        --agent: #c4b4ff;
+        --safety: #9ce0ba;
+        --import: #f2a7c8;
+        --tech: #ff6a00;
+        --neon: #39ff14;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        background-image:
+          repeating-linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--line) 40%, transparent) 0 1px,
+            transparent 1px 24px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--line) 40%, transparent) 0 1px,
+            transparent 1px 24px
+          );
+        color: var(--text);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+        width: max-content;
+        padding: 20px 24px;
+        zoom: var(--z, 1);
+      }
+      body.zooming {
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: crosshair;
+      }
+      .zoombox {
+        position: fixed;
+        z-index: 10;
+        pointer-events: none;
+        border: 1px solid var(--records);
+        background: color-mix(in srgb, var(--records) 15%, transparent);
+      }
+      main:focus-visible {
+        outline: 2px solid var(--records);
+        outline-offset: -2px;
+      }
+      main > * {
+        flex: none;
+        min-height: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 3.4vw, 30px);
+        line-height: 1.15;
+        margin: 6px 0 10px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .intro {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--ask);
+        font-weight: 750;
+      }
+      .col {
+        width: 340px;
+        padding-right: 4px;
+        height: calc(100vh / var(--z, 1) - 40px);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+      }
+      .legend {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 16px 0 0;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend b {
+        color: var(--text);
+      }
+      .zoomhelp {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 5;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .zoomhelp ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: inherit;
+      }
+      .lanes {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .lane {
+        flex: none;
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .lane > h3 {
+        flex: none;
+        width: 96px;
+        align-self: center;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 13px;
+        border-right: 1px solid var(--line);
+        padding-right: 12px;
+      }
+      .tl {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        min-height: 0;
+        padding-bottom: var(--band, 0px);
+      }
+      .backs {
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        pointer-events: none;
+      }
+      .bk {
+        position: absolute;
+        border: 2px solid currentColor;
+        border-top: 0;
+        border-radius: 0 0 14px 14px;
+        color: var(--ask);
+        visibility: hidden;
+      }
+      .bk::before {
+        content: '▲';
+        position: absolute;
+        left: 0;
+        top: -3px;
+        transform: translateX(-50%);
+        font-size: 11px;
+        line-height: 1;
+      }
+      .bk > span {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translate(-50%, 50%);
+        background: var(--bg);
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+        color: inherit;
+      }
+      .b-ask {
+        color: var(--ask);
+      }
+      .b-records {
+        color: var(--records);
+      }
+      .b-agent {
+        color: var(--agent);
+      }
+      .backtext {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tl > * {
+        flex: none;
+      }
+      .tl > .box + .box {
+        margin-left: 14px;
+      }
+      .box {
+        width: 310px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 12px 14px;
+        max-height: 810px;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+      }
+      .box p {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 4px 0;
+      }
+      .ar {
+        align-self: center;
+        padding: 0 10px;
+        color: var(--muted);
+        font-size: 26px;
+        line-height: 1;
+      }
+      .num {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .ask {
+        border-color: var(--ask);
+      }
+      .ask h2 {
+        color: var(--ask);
+      }
+      .records {
+        border-color: var(--records);
+      }
+      .records h2 {
+        color: var(--records);
+      }
+      .agent {
+        border-color: var(--agent);
+      }
+      .agent h2 {
+        color: var(--agent);
+      }
+      .import {
+        border-color: var(--import);
+      }
+      .import h2 {
+        color: var(--import);
+      }
+      .user {
+        border-color: var(--line);
+      }
+      .safety {
+        border-color: var(--safety);
+      }
+      .safety h2 {
+        color: var(--safety);
+      }
+      ul {
+        padding-left: 18px;
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      li {
+        margin: 3px 0;
+      }
+      .box .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      code {
+        font-size: 0.92em;
+        color: var(--text);
+      }
+      a {
+        color: var(--records);
+      }
+      .t {
+        color: var(--tech);
+        font-weight: 800;
+      }
+      .m,
+      code.model {
+        color: var(--neon);
+        font-weight: 800;
+      }
+      @media (max-width: 600px) {
+        .zoomhelp {
+          display: none;
+        }
+        main {
+          padding: 16px;
+          gap: 20px;
+        }
+        .col {
+          width: 280px;
+          height: calc(100vh - 32px);
+        }
+        .box {
+          width: 270px;
+          padding: 10px 12px;
+        }
+        .lane > h3 {
+          width: 80px;
+        }
+      }
+      @media print {
+        .zoomhelp {
+          display: none;
+        }
+        :root {
+          color-scheme: light;
+          --bg: white;
+          --panel: #f5f6f8;
+          --line: #8894a6;
+          --text: #111827;
+          --muted: #374151;
+          --ask: #8b4a20;
+          --records: #215c97;
+          --agent: #69429a;
+          --safety: #216841;
+          --import: #a3306a;
+          --tech: #a64200;
+        }
+        html,
+        body {
+          height: auto;
+          overflow: visible;
+        }
+        main {
+          zoom: 1;
+          display: block;
+          height: auto;
+          overflow: visible;
+          padding: 10px;
+          max-width: 850px;
+          margin: auto;
+        }
+        body {
+          font-size: 11px;
+          background-image: none;
+        }
+        .col {
+          width: auto;
+          overflow: visible;
+          height: auto;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        h2 {
+          font-size: 14px;
+        }
+        h3 {
+          margin-top: 18px;
+        }
+        .lanes {
+          display: block;
+        }
+        .lane {
+          display: block;
+        }
+        .lane > h3 {
+          width: auto;
+          border: 0;
+          padding: 0;
+          margin: 18px 0 6px;
+          font-size: 16px;
+          color: var(--text);
+          text-transform: none;
+          letter-spacing: 0;
+        }
+        .tl {
+          flex-wrap: wrap;
+          gap: 6px 0;
+          padding-bottom: 0;
+        }
+        .backs {
+          display: none;
+        }
+        .backtext {
+          position: static;
+          width: auto;
+          height: auto;
+          overflow: visible;
+          clip: auto;
+          white-space: normal;
+          margin: 6px 0 0;
+          font-size: 11px;
+        }
+        .backtext li {
+          margin: 2px 0;
+        }
+        .box {
+          width: 220px;
+          padding: 9px 12px;
+          break-inside: avoid;
+          overflow: visible;
+          max-height: none;
+        }
+        .box p,
+        ul {
+          font-size: 11px;
+        }
+        .ar {
+          padding: 0 4px;
+        }
+        .legend {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 8px 22px;
+        }
+        .box .small {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="strip" tabindex="0" role="region" aria-label="How Loupe works, scrolls sideways">
+      <header class="col">
+        <div class="eyebrow">Editorial archive · App overview</div>
+        <h1>Loupe</h1>
+        <h2>What is this?</h2>
+        <p class="intro">
+          Loupe is a conversational curator over an editorial and documentary photo archive. A
+          creative brief becomes a structured and semantic search, followed by an answer citing
+          matching frames.
+        </p>
+        <p class="intro">It connects three jobs:</p>
+        <ul class="intro">
+          <li>
+            <b>Find frames.</b> Describe a campaign, mood, or story and refine the conversation.
+          </li>
+          <li><b>Prepare the archive.</b> Import catalog metadata and embed available text.</li>
+          <li>
+            <b>Measure retrieval.</b> Compare caption full-text results with keyword-tagged ground
+            truth.
+          </li>
+        </ul>
+        <h2 style="margin-top: 14px">Who is it for?</h2>
+        <p class="intro">
+          For people selecting editorial photography from the photographer's archive, and developers
+          maintaining its search tools. The browser chat runs at <code>/</code>; the local API runs
+          on port 8000, with a separate development frontend on 5180.
+        </p>
+        <p class="intro">
+          Plain-language briefs express creative intent beyond literal keywords.
+          <span class="t">React</span> presents the conversation; the
+          <span class="m">curator agent</span> translates intent into archive queries. These are
+          implementation roles, not claims about undocumented design decisions.
+        </p>
+        <p class="intro">
+          The repository code is MIT licensed. The photo archive is not distributed and remains ©
+          Eric Cortes, all rights reserved. This page documents the current source, not a measured
+          archive inventory.
+        </p>
+        <div class="legend" aria-label="How to read this page">
+          <span><b>How to read this page</b></span
+          ><span>Start with the top row. Then scroll sideways. Scroll down for the next row.</span
+          ><span>The rows go from simple (what it does) to detailed (how it works).</span
+          ><span>Arrows (→) show the order of steps. A band that points back up is a loop.</span>
+        </div>
+        <div class="legend" aria-label="Colors">
+          <span><b>Colors</b></span
+          ><span><b style="color: var(--records)">Blue</b> = archive records and retrieval</span
+          ><span><b style="color: var(--ask)">Peach</b> = briefs and conversation</span
+          ><span><b style="color: var(--agent)">Purple</b> = agent reasoning and search calls</span
+          ><span><b style="color: var(--import)">Pink</b> = ingest and embedding preparation</span
+          ><span><b style="color: var(--safety)">Green</b> = validation, tests, and safeguards</span
+          ><span><b>Gray</b> = interface, runtime, and repository structure</span
+          ><span
+            ><span class="t">Bold orange text</span> = a technology (a tool the app is built with).
+            The second row explains each one.</span
+          ><span
+            ><span class="m">Bold neon green text</span> = an AI model or agent. Model IDs use the
+            same green in code.</span
+          >
+        </div>
+      </header>
+      <div class="lanes">
+        <div class="lane">
+          <h3>Words you'll see</h3>
+          <div class="tl">
+            <section class="box records">
+              <h2>Archive terms</h2>
+              <ul>
+                <li><b>Frame</b>: one image record identified by a file path.</li>
+                <li>
+                  <b>Catalog</b>: the photographer’s <span class="t">Lightroom</span> metadata
+                  database.
+                </li>
+                <li><b>EXIF</b>: camera, exposure, and capture metadata.</li>
+                <li><b>IPTC caption</b>: descriptive text supplied with a frame.</li>
+                <li><b>Keyword / collection</b>: catalog tags and group membership.</li>
+              </ul>
+            </section>
+            <section class="box ask">
+              <h2>Conversation terms</h2>
+              <ul>
+                <li><b>Brief</b>: a creative request in plain language.</li>
+                <li><b>Turn</b>: one user or assistant entry in browser memory.</li>
+                <li><b>Structured call</b>: search arguments displayed below an answer.</li>
+                <li><b>Match</b>: retrieved metadata shown in a card.</li>
+              </ul>
+            </section>
+            <section class="box agent">
+              <h2>Retrieval terms</h2>
+              <ul>
+                <li><b>Embedding</b>: a numeric representation of available text.</li>
+                <li><b>Cosine distance</b>: vector ranking used for semantic search.</li>
+                <li><b>Full-text baseline</b>: caption-only lexical retrieval for evaluation.</li>
+                <li><b>Ground truth</b>: frames actually tagged with the queried keyword.</li>
+                <li><b>MRR</b>: mean reciprocal rank of the first relevant result.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Tools and what they do</h3>
+          <div class="tl">
+            <section class="box user">
+              <h2>Browser libraries</h2>
+              <ul>
+                <li>
+                  <span class="t">@base-ui/react</span> <code>^1.0.0</code>: button and field
+                  primitives.
+                </li>
+                <li>
+                  <span class="t">@tanstack/react-router</span> <code>^1.132.0</code>: root layout
+                  and single / chat route.
+                </li>
+                <li><span class="t">clsx</span> <code>^2.1.1</code>: conditional class joining.</li>
+                <li>
+                  <span class="t">motion</span> <code>^12.23.0</code>: reduced-motion configuration
+                  and preference hook.
+                </li>
+                <li><span class="t">react</span> <code>^19.2.0</code>: components and hooks.</li>
+                <li>
+                  <span class="t">react-dom</span> <code>^19.2.0</code>: browser root rendering.
+                </li>
+                <li>
+                  <span class="t">tailwind-merge</span> <code>^3.3.1</code>: resolve utility-class
+                  conflicts.
+                </li>
+                <li><span class="t">use-intl</span> <code>^4.4.0</code>: English JSON messages.</li>
+                <li>
+                  <span class="t">zustand</span> <code>^5.0.8</code>: in-memory conversation store.
+                </li>
+              </ul>
+            </section>
+            <section class="box user">
+              <h2>Build and lint</h2>
+              <ul>
+                <li>
+                  <span class="t">@eslint/js</span> <code>^10.0.1</code>: recommended JavaScript
+                  lint rules.
+                </li>
+                <li>
+                  <span class="t">@tailwindcss/postcss</span> <code>^4.1.0</code>: Tailwind
+                  compilation through PostCSS.
+                </li>
+                <li><span class="t">@types/node</span> <code>^24.0.0</code>: Node declarations.</li>
+                <li>
+                  <span class="t">@types/react</span> <code>^19.2.0</code>: React declarations.
+                </li>
+                <li>
+                  <span class="t">@types/react-dom</span> <code>^19.2.0</code>: React DOM
+                  declarations.
+                </li>
+                <li>
+                  <span class="t">@typescript-eslint/parser</span> <code>^8.46.0</code>: syntax
+                  parsing in Tailwind checker.
+                </li>
+                <li>
+                  <span class="t">@vitejs/plugin-react</span> <code>^6.3.1</code>: React support for
+                  Vite and Vitest.
+                </li>
+                <li><span class="t">eslint</span> <code>^10.16.0</code>: source linting.</li>
+                <li>
+                  <span class="t">globals</span> <code>^17.15.0</code>: browser and Node lint
+                  environments.
+                </li>
+                <li>
+                  <span class="t">tailwindcss</span> <code>^4.1.0</code>: utility styles and theme
+                  tokens.
+                </li>
+                <li>
+                  <span class="t">typescript</span> <code>~6.0.3</code>: type checks and build
+                  references.
+                </li>
+                <li>
+                  <span class="t">typescript-eslint</span> <code>^8.46.0</code>: TypeScript lint
+                  rules.
+                </li>
+                <li>
+                  <span class="t">vite</span> <code>^8.4.1</code>: development proxy, build,
+                  preview.
+                </li>
+              </ul>
+            </section>
+            <section class="box user">
+              <h2>Tests and hooks</h2>
+              <ul>
+                <li>
+                  <span class="t">@playwright/test</span> <code>^1.56.0</code>: Chromium browser
+                  tests.
+                </li>
+                <li>
+                  <span class="t">@testing-library/jest-dom</span> <code>^8.0.0</code>: DOM
+                  assertions.
+                </li>
+                <li>
+                  <span class="t">@testing-library/react</span> <code>^16.3.0</code>: component
+                  rendering tests.
+                </li>
+                <li>
+                  <span class="t">@testing-library/user-event</span> <code>^14.6.0</code>: keyboard
+                  and pointer simulation.
+                </li>
+                <li>
+                  <span class="t">jsdom</span> <code>^31.0.1</code>: unit-test DOM environment.
+                </li>
+                <li><span class="t">vitest</span> <code>^5.1.2</code>: unit-test runner.</li>
+                <li><span class="t">lefthook</span> <code>^2.2.4</code>: Git hooks.</li>
+                <li><span class="t">prettier</span> <code>^3.6.2</code>: formatting.</li>
+              </ul>
+            </section>
+            <section class="box agent">
+              <h2>Server and AI</h2>
+              <ul>
+                <li>
+                  <span class="t">Python</span> 3.13 in CI; container <code>python:3.13-slim</code>.
+                </li>
+                <li>
+                  <span class="t">psycopg</span> <code>psycopg[binary]&gt;=3.1</code>: database
+                  access.
+                </li>
+                <li><span class="t">OpenAI</span> <code>openai&gt;=1.40</code>: embeddings API.</li>
+                <li>
+                  <span class="t">LangChain</span> <code>langchain&gt;=0.2</code>: tool-calling
+                  agent.
+                </li>
+                <li>
+                  <span class="t">langchain-openai</span> <code>langchain-openai&gt;=0.1</code>:
+                  chat/query embeddings.
+                </li>
+                <li>
+                  <span class="t">FastAPI</span> <code>fastapi&gt;=0.111</code>: API and static
+                  serving.
+                </li>
+                <li>
+                  <span class="t">Uvicorn</span> <code>uvicorn[standard]&gt;=0.30</code>: ASGI
+                  server.
+                </li>
+                <li>
+                  <span class="t">Pydantic</span> <code>pydantic&gt;=2.7</code>: request/response
+                  models.
+                </li>
+              </ul>
+            </section>
+            <section class="box safety">
+              <h2>Services and tooling</h2>
+              <ul>
+                <li>
+                  <span class="t">Node.js</span> <code>26</code> in .nvmrc, the single source for
+                  the runtime version.
+                </li>
+                <li>
+                  <span class="t">pnpm</span> <code>12.25.1</code>: workspace manager, pinned in
+                  both manifests. <code>pnpm-workspace.yaml</code> uses <code>allowBuilds</code> for
+                  esbuild and lefthook.
+                </li>
+                <li>
+                  <span class="t">Postgres</span> + <span class="t">pgvector</span> image
+                  <code>pgvector/pgvector:pg16</code>: metadata/vector storage.
+                </li>
+                <li><span class="t">SQLite</span> via Python standard library: catalog reading.</li>
+                <li>
+                  <span class="t">Docker Compose</span>: database/API runtime; no version pinned.
+                </li>
+                <li><span class="t">GitHub Actions</span>: CI jobs.</li>
+                <li><span class="t">actionlint</span> <code>1.7.12</code>: workflow linting.</li>
+                <li><span class="t">gitleaks</span> <code>v8.30.1</code>: secret scanning.</li>
+                <li>
+                  <span class="t">pytest</span> and <span class="t">ruff</span>: tests/lint
+                  installed unpinned in CI.
+                </li>
+                <li>
+                  <span class="t">PostCSS</span> and <span class="t">esbuild</span>: compilation
+                  tooling; no direct version declared.
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Example</h3>
+          <div class="tl">
+            <section class="box ask">
+              <span class="num">1</span>
+              <h2>Describe the brief</h2>
+              <p>
+                A user submits the existing example: “we need images for a travel campaign, warm
+                tones should dominate”. The browser sends the brief with earlier turns.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">React</span>, <span class="t">zustand</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box agent">
+              <span class="num">2</span>
+              <h2>Translate and retrieve</h2>
+              <p>
+                The <span class="m">curator agent</span> can translate mood into visual text such as
+                golden-hour street scenes and call <code>search_archive</code>. Results depend on
+                imported metadata and embeddings; this is a code-defined example, not a recorded
+                successful search.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">LangChain</span>, <span class="t">OpenAI</span>,
+                <span class="t">pgvector</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">3</span>
+              <h2>Read and refine</h2>
+              <p>
+                The answer cites returned file paths. The user sees search arguments and matching
+                metadata cards, then can ask for “more candid, less posed” in another turn.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">FastAPI</span>, <span class="t">React</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Chat screen</h3>
+          <div class="tl">
+            <section class="box user">
+              <span class="num">1</span>
+              <h2>Shell and introduction</h2>
+              <p>
+                <code>frontend/src/routes/</code> defines one <code>/</code> route via TanStack
+                Router file-based routing. <code>AppLayout</code> wraps it in internationalization
+                and motion providers. <code>Topbar</code> shows the brand and Archive / Curator text
+                labels, not separate page links. <code>Hero</code> explains the brief-driven
+                workflow.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">TanStack Router</span>, <span class="t">use-intl</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box ask">
+              <span class="num">2</span>
+              <h2>Compose a request</h2>
+              <p>
+                <code>Composer</code> owns the draft. Form submission trims text, ignores empty
+                input or duplicate sends, clears the draft, and restores textarea focus after
+                completion. Textarea and submit button disable while sending. Button uses
+                loadingLabel and overlapping grid labels to keep Send / Sending dimensions stable.
+                Enter submits the form (Shift+Enter inserts a newline, and Enter is ignored while a
+                composition is in progress); the submit button also supports keyboard activation.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">React</span>, <span class="t">Base UI</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box ask">
+              <span class="num">3</span>
+              <h2>Follow the response</h2>
+              <p>
+                <code>Thread</code> is a polite live log. <code>MessageBubble</code> renders user
+                text; <code>AssistantTurn</code> shows thinking status, a friendly error alert, or
+                answer text with structured-call JSON and match cards. Each send starts a single
+                search: previous turns are replaced by the new user turn and a loading assistant
+                turn, and only that message is posted to the API — no client history. Responses
+                arrive as complete JSON, without streaming.
+              </p>
+              <p class="small"><b>Uses:</b> <span class="t">React</span></p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">4</span>
+              <h2>Inspect matching frames</h2>
+              <p>
+                <code>MatchCard</code> shows a collection/camera label, filename, caption, camera,
+                rating, similarity, and up to two keyword pills. Cards are buttons that load a
+                Lightroom preview thumbnail from <code>/images/{id}/preview?size=thumb</code> and
+                fall back to a deterministic theme color based on record ID when the image fails.
+                Selecting a card opens a non-modal detail pane with the full preview, path, caption,
+                camera, captured date, rating, similarity, keywords, and collections; Close or
+                Escape dismisses it.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Tailwind CSS</span>, <span class="t">use-intl</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Chat flow</h3>
+          <div class="tl" style="--band: 40px">
+            <section class="box ask">
+              <span class="num">1</span>
+              <h2>Browser → API</h2>
+              <p>
+                <code>store.ts</code> keeps turns and a sending flag in memory without persistence
+                middleware. Each send replaces the turns with the new user turn and a loading
+                assistant turn (single search, no history), clears the selected match, and calls
+                <code>services/api-client.ts</code>. The client posts that one message to
+                <code>/chat</code>, parses JSON, and raises <code>ChatApiError</code> for HTTP or
+                parsing failures.
+              </p>
+              <p class="small"><b>Uses:</b> <span class="t">zustand</span>, browser fetch</p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box agent">
+              <span class="num">2</span>
+              <h2>API → agent</h2>
+              <p>
+                <code>api/main.py</code> validates messages and calls <code>run_conversation</code>.
+                A two-agent pipeline runs per request: a <span class="m">planner agent</span>
+                (<code>agents/planner.py</code>) turns the brief into
+                <code>search_archive</code> tool calls, and a <span class="m">curator agent</span>
+                (<code>agents/curator.py</code>) answers grounded in what was retrieved or hands
+                refinement instructions back for one more round, orchestrated in
+                <code>agents/orchestrator.py</code>. The server does not store a chat session.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">FastAPI</span>, <span class="t">Pydantic</span>,
+                <span class="t">LangChain</span>, <span class="t">OpenAI</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">3</span>
+              <h2>Agent → database</h2>
+              <p>
+                <code>search_archive</code> accepts semantic text, camera, keyword, collection,
+                minimum rating, capture year, and limit (default 12). Semantic queries use
+                <code class="model">text-embedding-3-small</code> and cosine-distance ordering on
+                non-null caption vectors. Metadata-only queries sort by capture time. SQL parameters
+                carry filter values; each match also receives keywords and collections.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">langchain-openai</span>,
+                <span class="t">psycopg</span>, <span class="t">Postgres</span>,
+                <span class="t">pgvector</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box agent">
+              <span class="num">4</span>
+              <h2>Answer → browser</h2>
+              <p>
+                The agent may retry search phrasing or ask for clarification. Its prompt requests
+                grounded file-path citations and acknowledgment of thin results. The server collects
+                tool arguments and matches, returning <code>answer</code>,
+                <code>structured_calls</code>, and <code>matches</code>. The store replaces the
+                loading turn, or stores an error, and always clears sending. Unexpected server
+                exceptions return HTTP 500 with detail. The UI hides raw details: network errors
+                show “Couldn't reach the curator. Check your connection and try again.” Server
+                errors show “The curator couldn't answer (error {status}). Please try again.”
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">LangChain</span>, <span class="t">FastAPI</span>,
+                <span class="t">zustand</span>
+              </p>
+            </section>
+            <div class="backs" aria-hidden="true">
+              <div class="bk b-agent" data-from="4" data-to="1" data-d="1">
+                <span>Refine the brief → send earlier turns with the next request</span>
+              </div>
+            </div>
+          </div>
+          <ul class="backtext">
+            <li>
+              Step 4 to step 1: the user refines the brief, sending earlier turns with the next
+              request.
+            </li>
+          </ul>
+        </div>
+        <div class="lane">
+          <h3>Ingest</h3>
+          <div class="tl">
+            <section class="box import">
+              <span class="num">1</span>
+              <h2>Read metadata</h2>
+              <p>
+                The maintainer runs
+                <code>python ingest/lrcat_reader.py /path/to/catalog.lrcat</code>. It opens the
+                <span class="t">Lightroom</span> catalog read-only, reconstructs image paths,
+                decodes exposure fields, and reads captions, camera metadata, ratings, keywords,
+                collections, and memberships. It does not read image pixels.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Python</span>, <span class="t">SQLite</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">2</span>
+              <h2>Load records</h2>
+              <p>
+                <code>load_into_postgres</code> upserts records by catalog IDs and rebuilds join
+                tables by truncating and reinserting links. It builds English
+                <code>search_vector</code> from captions only, despite a broader schema comment.
+                This is a maintainer command, not a browser feature.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">psycopg</span>, <span class="t">Postgres</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box import">
+              <span class="num">3</span>
+              <h2>Embed text</h2>
+              <p>
+                Run <code>python ingest/embed_captions.py</code> after import. It selects records
+                missing caption vectors, prefers captions, otherwise combines keywords, collections,
+                camera, and lens where available; records without text are skipped. Batches of 100
+                call <code class="model">text-embedding-3-small</code>, storing vectors and
+                <code>embedded_text</code> with a commit per batch.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">OpenAI</span>, <span class="t">pgvector</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">4</span>
+              <h2>Schema</h2>
+              <p>
+                <code>sql/schema.sql</code> creates the vector extension, images, keywords,
+                collections, and joins, with a GIN full-text index and metadata indexes. Caption
+                vectors have 1536 dimensions. Image-vector and thumbnail fields exist, but supplied
+                ingest does not populate them; no image-embedding flow or HNSW creation is
+                implemented here.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Postgres</span>, <span class="t">pgvector</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Evaluation</h3>
+          <div class="tl">
+            <section class="box records">
+              <span class="num">1</span>
+              <h2>Ground truth</h2>
+              <p>
+                The maintainer runs <code>python eval/keyword_retrieval_eval.py</code> after ingest.
+                Each keyword’s tagged frames form the relevant set. Query text removes zero-width
+                spaces and trailing punctuation; keywords are not indexed into the caption-only
+                baseline.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Python</span>, <span class="t">psycopg</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box records">
+              <span class="num">2</span>
+              <h2>Rank and measure</h2>
+              <p>
+                Queries use English <code>plainto_tsquery</code> against <code>search_vector</code>,
+                ordered by <code>ts_rank</code>. Reports include precision at 5/10, recall at 10/20,
+                reciprocal rank and means, and the recall ceiling implied by caption coverage. This
+                evaluates lexical captions, not the conversational agent or semantic retrieval.
+              </p>
+              <p class="small"><b>Uses:</b> <span class="t">Postgres</span></p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box safety">
+              <span class="num">3</span>
+              <h2>Report comparisons</h2>
+              <p>
+                Tags with support greater than 200 are reported separately as blanket tags. Specific
+                keywords are also deduplicated by identical relevant-image sets to avoid counting
+                aliases repeatedly. Console tables and
+                <code>eval/results/keyword_retrieval_baseline.csv</code> expose retrieval and
+                coverage limitations; no dataset results are asserted here.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Python</span> standard-library CSV and statistics
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Theme and text</h3>
+          <div class="tl">
+            <section class="box user">
+              <span class="num">1</span>
+              <h2>Application theme</h2>
+              <p>
+                The application uses a light editorial theme distinct from this documentation board.
+                <code>frontend/src/styles.css</code> declares tokens: canvas
+                <code>rgb(255 255 255)</code>, surface <code>rgb(244 243 241)</code>, line
+                <code>rgb(228 225 220)</code>, ink <code>rgb(23 20 15)</code>, ink-muted
+                <code>rgb(107 102 95)</code>, brand <code>rgb(255 90 46)</code>, action
+                <code>rgb(194 65 12)</code>, action-hover <code>rgb(154 52 18)</code>, action-fg
+                <code>rgb(255 255 255)</code>, brand-ink <code>rgb(184 71 31)</code>, brand-soft
+                <code>rgb(255 210 191)</code>, danger <code>rgb(196 52 28)</code>. Serif/sans stacks
+                name Fraunces/Inter with fallbacks.
+              </p>
+              <p class="small"><b>Uses:</b> <span class="t">Tailwind CSS</span></p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box user">
+              <span class="num">2</span>
+              <h2>Shared styles and UI</h2>
+              <p>
+                <code>color-class.ts</code> maps IDs to match-plum, forest, indigo, ochre, violet,
+                sea, and wine tokens. <code>cn.ts</code> joins conditional classes and resolves
+                conflicts. Shared UI contains a button and a native textarea composed with field
+                label/description/control wiring.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">clsx</span>, <span class="t">tailwind-merge</span>,
+                <span class="t">Base UI</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box ask">
+              <span class="num">3</span>
+              <h2>English messages</h2>
+              <p>
+                <code>frontend/src/i18n/messages.ts</code> imports namespaces from
+                <code>frontend/messages/en/</code>: nav, hero, composer, inspector, match, error,
+                metadata, a11y. <code>AppIntlProvider</code> supplies locale <code>en</code>;
+                components use translation hooks. The <code>/</code> route renders React 19
+                <code>title</code> and <code>meta</code> elements, hoisted without DOM mutation.
+                There is no locale routing.
+              </p>
+              <p class="small"><b>Uses:</b> <span class="t">use-intl</span>, JSON</p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box safety">
+              <span class="num">4</span>
+              <h2>Access and motion</h2>
+              <p>
+                The screen has main/navigation landmarks, labeled fields, visible focus utilities,
+                live statuses/errors, and responsive cards.
+                <code>MotionConfig reducedMotion="user"</code> and motion-safe animations respect
+                preference; <code>useReducedMotion</code> switches auto-scroll from smooth to auto.
+                A marker ref after the composer calls <code>scrollIntoView</code>. Rise and dot
+                animations are theme tokens.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Motion</span>, <span class="t">Tailwind CSS</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Runtime</h3>
+          <div class="tl">
+            <section class="box user">
+              <span class="num">1</span>
+              <h2>Local services</h2>
+              <p>
+                <code>docker-compose.yml</code> runs the database on host 5433 (container 5432),
+                stores data in a named volume, and mounts <code>sql/</code> to initialize a fresh
+                database. The API waits for database health and exposes 8000. Runtime configuration
+                uses <code>DATABASE_URL</code> and <code>OPENAI_API_KEY</code> environment
+                variables.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Docker Compose</span>, <span class="t">pgvector</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box user">
+              <span class="num">2</span>
+              <h2>Development frontend</h2>
+              <p>
+                <code>pnpm dev</code> starts the frontend on 5180, proxying <code>/chat</code>,
+                <code>/health</code> and <code>/images</code> to <code>127.0.0.1:8000</code>. Run
+                the API separately. The <code>@</code> alias points to <code>frontend/src</code>.
+                <code>pnpm start</code> and <code>pnpm preview</code> invoke preview on port 5180
+                with strict port binding and the same API proxies.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Vite</span>, <span class="t">pnpm</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box user">
+              <span class="num">3</span>
+              <h2>Build then serve</h2>
+              <p>
+                <code>pnpm build</code> runs <code>tsc -b</code> then builds into
+                <code>api/static</code>, emptying that output directory. The API mounts it at
+                <code>/</code> after registering <code>/chat</code> and <code>/health</code>. Health
+                returns an OK status without testing database/provider connectivity.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">TypeScript</span>, <span class="t">Vite</span>,
+                <span class="t">FastAPI</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box user">
+              <span class="num">4</span>
+              <h2>Container boundary</h2>
+              <p>
+                <code>Dockerfile</code> installs Python requirements and copies
+                <code>agents/</code> and <code>api/</code>, starting the server on 0.0.0.0:8000. It
+                has no frontend build stage: built static assets must already be in the copied API
+                directory. The catalog reader defaults to database port 5432; search/embed/eval
+                default to 5433. Set <code>DATABASE_URL</code> or the reader’s database option for
+                the intended service.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Docker</span>, <span class="t">Python</span>,
+                <span class="t">Uvicorn</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Run and test</h3>
+          <div class="tl">
+            <section class="box safety">
+              <span class="num">1</span>
+              <h2>Workspace scripts</h2>
+              <ul>
+                <li><code>pnpm dev</code>: development frontend.</li>
+                <li><code>pnpm build</code>: typecheck, then static build.</li>
+                <li>
+                  <code>pnpm lint</code> / <code>pnpm lint:fix</code>: lint the frontend package.
+                </li>
+                <li>
+                  <code>pnpm format</code> / <code>pnpm format:check</code>: write/check repository
+                  formatting.
+                </li>
+                <li><code>pnpm typecheck</code>: TypeScript project checks.</li>
+                <li>
+                  <code>pnpm check:tailwind</code>: reject noncanonical utilities and important
+                  modifiers/declarations using Tailwind internals and frontend scans.
+                </li>
+                <li><code>pnpm test</code>: unit tests; frontend also has test:watch.</li>
+                <li><code>pnpm e2e</code>: browser tests.</li>
+                <li>
+                  <code>pnpm validate</code>: lint → format check → typecheck → Tailwind check; unit
+                  tests run separately; excludes build, E2E and Python checks.
+                </li>
+              </ul>
+              <p>These are documented commands, not commands run while creating this page.</p>
+              <p class="small"><b>Uses:</b> <span class="t">pnpm</span></p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box safety">
+              <span class="num">2</span>
+              <h2>Hooks and conventions</h2>
+              <p>
+                <code>pnpm prepare</code> runs
+                <code
+                  >git rev-parse --is-inside-work-tree &gt;/dev/null 2&gt;&amp;1 || exit 0; lefthook
+                  install</code
+                >. Sequential pre-commit commands: <code>commit-safety</code>, <code>format</code>,
+                <code>lint-fix</code> (with <code>root: frontend/</code>), <code>tailwind</code>.
+                Formatting/lint hooks can stage fixes. Sequential pre-push runs
+                <code>validate</code> (<code>pnpm validate</code>).
+              </p>
+              <p>
+                <code>check-commit-safety.mjs</code> blocks catalog/eval-output/.env paths and scans
+                added staged lines for secret patterns. Formatting: no semicolons, single quotes,
+                two spaces, ES5 trailing commas, width 100, arrow parentheses avoided.
+                <code>frontend/eslint.config.mjs</code> uses recommended JS/TS rules with
+                browser/Node globals.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">lefthook</span>, <span class="t">Prettier</span>,
+                <span class="t">ESLint</span>, <span class="t">Git</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box safety">
+              <span class="num">3</span>
+              <h2>Tests</h2>
+              <p>
+                Colocated tests exercise components, shared UI, store success/failure, API errors,
+                class helpers, translations, and reduced motion. Shared providers load real English
+                messages. Unit configuration uses jsdom, <code>frontend/vitest.setup.ts</code>, and
+                <code>**/*.test.{ts,tsx}</code> discovery.
+              </p>
+              <p>
+                <code>frontend/e2e/chat.spec.ts</code> covers shell, keyboard activation, disabled
+                sending control, mocked success and server/network errors, title, and reduced-motion
+                visibility. Browser configuration starts dev locally and
+                <code>pnpm build &amp;&amp; pnpm preview</code> in CI. CI uses HTML reports (<code
+                  >open: never</code
+                >) plus list output; local output is list. It uses Desktop Chrome/Chromium, retries
+                twice in CI, and traces the first retry. These tests do not establish live
+                database/model search coverage. There is no Storybook.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">Vitest</span>, <span class="t">jsdom</span>,
+                <span class="t">Testing Library</span>, <span class="t">Playwright</span>
+              </p>
+            </section>
+            <div class="ar" aria-hidden="true">→</div>
+            <section class="box safety">
+              <span class="num">4</span>
+              <h2>CI jobs and timing</h2>
+              <p>
+                <code>.github/workflows/ci.yml</code> runs on all pull requests, pushes to
+                main/development, and manual dispatch. The <code>validate</code> job (Lint,
+                typecheck, test, build) performs frozen installation, validate, Playwright Chromium
+                installation, a separate pnpm test step, then build. Python installs requirements
+                plus unpinned pytest/ruff, lints, applies the schema to a pgvector Postgres service,
+                then runs <code>pytest tests/ -v</code>.
+              </p>
+              <p>
+                The <code>actionlint</code> (Lint workflows) and <code>secret-scan</code> (Secret
+                scan (gitleaks)) jobs run pinned Docker images. E2E depends on validate, has a
+                15-minute timeout, and uploads failure reports with 14-day retention. E2E runs only
+                on a pull request targeting main or manual dispatch, installing Chromium before
+                <code>pnpm e2e</code>. Actions: checkout@v7, setup-node@v7, pnpm/action-setup@v6,
+                setup-python@v7, upload-artifact@v7. Node setup reads .nvmrc and caches pnpm; pnpm
+                setup reads packageManager. Permissions are contents:read; newer runs cancel earlier
+                runs for the same
+                <code>ci-${{ github.workflow }}-${{ github.ref }}</code> concurrency group.
+              </p>
+              <p class="small">
+                <b>Uses:</b> <span class="t">GitHub Actions</span>,
+                <span class="t">actionlint</span>, <span class="t">gitleaks</span>,
+                <span class="t">pytest</span>, <span class="t">ruff</span>
+              </p>
+            </section>
+          </div>
+        </div>
+        <div class="lane">
+          <h3>Folders</h3>
+          <div class="tl">
+            <section class="box user">
+              <h2>Browser application</h2>
+              <ul>
+                <li><code>frontend/src/main.tsx</code>: browser root.</li>
+                <li>
+                  <code>frontend/src/routes/</code>: TanStack Router file-based routes (route tree
+                  generated in <code>frontend/src/routeTree.gen.ts</code>).
+                </li>
+                <li><code>frontend/src/components/</code>: chat and shell.</li>
+                <li>
+                  <code>frontend/src/components/UI/</code>: <code>Button.tsx</code> /
+                  <code>Textarea.tsx</code> primitives.
+                </li>
+                <li><code>frontend/src/lib/stores/store.ts</code>: conversation state.</li>
+                <li><code>frontend/src/services/</code>: HTTP client.</li>
+                <li>
+                  <code>frontend/src/i18n/</code>, <code>frontend/messages/en/</code>: English text;
+                  <code>frontend/src/providers/</code> holds the <code>IntlProvider</code>.
+                </li>
+                <li>
+                  <code>frontend/src/lib/</code>: class/color helpers and shared types (types.ts).
+                </li>
+                <li><code>frontend/public/favicon.svg</code>: shared icon.</li>
+                <li>
+                  <code>frontend/src/test/</code>, colocated tests, <code>frontend/e2e/</code>: test
+                  support/coverage.
+                </li>
+                <li><code>frontend/scripts/</code>: Tailwind checker.</li>
+              </ul>
+            </section>
+            <section class="box records">
+              <h2>Archive and server</h2>
+              <ul>
+                <li><code>api/main.py</code>: API/static serving.</li>
+                <li>
+                  <code>agents/planner.py</code>, <code>agents/curator.py</code>,
+                  <code>agents/orchestrator.py</code>: two-agent pipeline.
+                </li>
+                <li><code>agents/search_tool.py</code>: archive retrieval.</li>
+                <li><code>ingest/lrcat_reader.py</code>: metadata import.</li>
+                <li><code>ingest/embed_captions.py</code>: text embedding.</li>
+                <li><code>eval/keyword_retrieval_eval.py</code>: lexical evaluation.</li>
+                <li><code>sql/schema.sql</code>: database schema.</li>
+                <li><code>tests/</code>: Python search tests.</li>
+                <li><code>requirements.txt</code>: Python packages.</li>
+                <li><code>pyproject.toml</code>: pytest import path.</li>
+              </ul>
+            </section>
+            <section class="box user">
+              <h2>Repository operations</h2>
+              <ul>
+                <li>
+                  <code>package.json</code>, <code>pnpm-workspace.yaml</code>: scripts/frontend
+                  workspace.
+                </li>
+                <li><code>.nvmrc</code>: Node version.</li>
+                <li>
+                  <code>.env.example</code>: copy to .env and fill in database/API settings; never
+                  commit .env.
+                </li>
+                <li><code>lefthook.yaml</code>, <code>scripts/</code>: hooks/protection.</li>
+                <li>
+                  <code>frontend/eslint.config.mjs</code>, <code>.prettierrc.json</code>:
+                  lint/format rules.
+                </li>
+                <li><code>frontend/*config*</code>: build, type and test configuration.</li>
+                <li><code>Dockerfile</code>, <code>docker-compose.yml</code>: local services.</li>
+                <li><code>.github/workflows/ci.yml</code>: CI.</li>
+                <li><code>README.md</code>, <code>AGENTS.md</code>: usage/rules.</li>
+                <li>
+                  <code>docs/app-overview.html</code>: this disk-openable board; update when
+                  behavior, stack, or commands change.
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+    <aside class="zoomhelp" aria-label="Zoom help">
+      <ul>
+        <li>Cmd + drag: zoom into an area</li>
+        <li>Cmd + scroll, or pinch: zoom in and out</li>
+        <li>Cmd + 0: back to full width</li>
+      </ul>
+    </aside>
+    <script>
+      ;(function () {
+        function place() {
+          Array.prototype.forEach.call(document.querySelectorAll('.tl'), function (tl) {
+            var b = tl.querySelectorAll(':scope > .box')
+            if (!b.length) return
+            var bottom = b[0].offsetTop + b[0].offsetHeight,
+              n = {}
+            Array.prototype.forEach.call(tl.querySelectorAll('.bk'), function (a) {
+              var f = b[a.dataset.from - 1],
+                t = b[a.dataset.to - 1]
+              if (!f || !t) return
+              var k = (n[a.dataset.to] = (n[a.dataset.to] || 0) + 1),
+                x1 = t.offsetLeft + t.offsetWidth / 2 + (k - 1) * 10,
+                x2 = f.offsetLeft + f.offsetWidth / 2
+              a.style.left = x1 + 'px'
+              a.style.width = Math.max(0, x2 - x1) + 'px'
+              a.style.top = bottom + 'px'
+              a.style.height = 18 + (a.dataset.d - 1) * 24 + 'px'
+              a.style.visibility = 'visible'
+            })
+          })
+        }
+        place()
+        window.addEventListener('resize', place)
+        window.addEventListener('load', place)
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(place)
+
+        // Zoom: CSS zoom on main via --z. Cmd/Ctrl + drag a box to zoom to it; Cmd/Ctrl + wheel zooms at the pointer.
+        var main = document.getElementById('strip'),
+          root = document.documentElement,
+          zoom = 1,
+          userZoomed = false,
+          MIN = 0.2,
+          MAX = 1,
+          drag = null,
+          box = document.createElement('div')
+        box.className = 'zoombox'
+        box.hidden = true
+        document.body.appendChild(box)
+
+        function clamp(z) {
+          return Math.min(MAX, Math.max(MIN, z))
+        }
+        // main's top-left in page (scroll-inclusive) pixels; not affected by its own zoom
+        function origin() {
+          var r = main.getBoundingClientRect()
+          return { x: r.left + window.pageXOffset, y: r.top + window.pageYOffset }
+        }
+        // Zoom to z so that content point (cx, cy) ends up at client position (px, py).
+        function zoomTo(z, cx, cy, px, py) {
+          var o = origin()
+          zoom = clamp(z)
+          main.style.setProperty('--z', zoom)
+          window.scrollTo(o.x + cx * zoom - px, o.y + cy * zoom - py)
+          place()
+        }
+        function zoomAt(z, px, py) {
+          var o = origin()
+          zoomTo(
+            z,
+            (window.pageXOffset + px - o.x) / zoom,
+            (window.pageYOffset + py - o.y) / zoom,
+            px,
+            py
+          )
+        }
+        function norm(e) {
+          var x = Math.min(drag.x, e.clientX),
+            y = Math.min(drag.y, e.clientY)
+          return { x: x, y: y, w: Math.abs(e.clientX - drag.x), h: Math.abs(e.clientY - drag.y) }
+        }
+        function end() {
+          drag = null
+          box.hidden = true
+          document.body.classList.remove('zooming')
+        }
+        window.addEventListener('pointerdown', function (e) {
+          if (e.pointerType !== 'mouse' || e.button !== 0 || !e.isPrimary) return
+          if (!(e.metaKey || e.ctrlKey)) return // plain drag stays normal browser behaviour
+          if (e.clientX >= root.clientWidth || e.clientY >= root.clientHeight) return // scrollbar
+          e.preventDefault()
+          drag = { x: e.clientX, y: e.clientY }
+          document.body.classList.add('zooming')
+          var sel = window.getSelection && window.getSelection()
+          if (sel) sel.removeAllRanges()
+        })
+        window.addEventListener('pointermove', function (e) {
+          if (!drag) return
+          var r = norm(e)
+          box.style.left = r.x + 'px'
+          box.style.top = r.y + 'px'
+          box.style.width = r.w + 'px'
+          box.style.height = r.h + 'px'
+          box.hidden = false
+        })
+        window.addEventListener('pointerup', function (e) {
+          if (!drag) return
+          var r = norm(e)
+          end()
+          if (r.w < 10 || r.h < 10) return
+          userZoomed = true
+          var o = origin(),
+            vw = root.clientWidth,
+            vh = root.clientHeight,
+            cx = (window.pageXOffset + r.x + r.w / 2 - o.x) / zoom,
+            cy = (window.pageYOffset + r.y + r.h / 2 - o.y) / zoom
+          zoomTo(zoom * Math.min(vw / r.w, vh / r.h), cx, cy, vw / 2, vh / 2)
+        })
+        window.addEventListener('pointercancel', end)
+        window.addEventListener('blur', end)
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && drag) end()
+          // Cmd/Ctrl + 0: back to the default fitted view (phone layout: leave to the browser)
+          if (
+            (e.metaKey || e.ctrlKey) &&
+            (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') &&
+            !window.matchMedia('(max-width: 600px)').matches
+          ) {
+            e.preventDefault()
+            userZoomed = false
+            fit()
+          }
+        })
+        document.addEventListener('selectstart', function (e) {
+          if (drag) e.preventDefault()
+        })
+        window.addEventListener(
+          'wheel',
+          function (e) {
+            if (!e.metaKey && !e.ctrlKey) return
+            e.preventDefault()
+            userZoomed = true
+            zoomAt(zoom * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY)
+          },
+          { passive: false }
+        )
+
+        // Default view: fit the width of main in the window (never above 1) until the user zooms.
+        // Height is ignored; the user scrolls down through the rows.
+        // Phone layout is left at zoom 1 (native pinch).
+        function fit() {
+          if (userZoomed || window.matchMedia('(max-width: 600px)').matches) return
+          main.style.setProperty('--z', 1) // measure unzoomed
+          place()
+          var w = main.offsetWidth
+          if (!w) return
+          var f = Math.min(1, root.clientWidth / w)
+          MIN = Math.min(0.2, f)
+          zoom = clamp(f)
+          main.style.setProperty('--z', zoom)
+          window.scrollTo(0, 0)
+          place()
+        }
+        fit()
+        window.addEventListener('load', fit)
+        window.addEventListener('resize', fit)
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit)
+      })()
+    </script>
+  </body>
+</html>

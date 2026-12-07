@@ -1,15 +1,13 @@
-import { useTranslation } from "react-i18next";
+import { useTranslations } from 'use-intl'
 
 export function Hero() {
-  const { t } = useTranslation();
+  const t = useTranslations('hero')
   return (
-    <div className="px-10 pt-16 pb-10 border-b border-line">
-      <h1 className="font-serif font-normal text-[clamp(2.6rem,7vw,5.2rem)] leading-[0.98] tracking-[-0.02em] mb-[18px] max-w-[16ch]">
-        {t("hero.title")}
+    <div className="border-b border-line px-6 pb-10 pt-16 sm:px-10">
+      <h1 className="mb-5 max-w-2xl font-serif text-5xl md:text-6xl lg:text-7xl font-normal leading-none tracking-tight">
+        {t('title')}
       </h1>
-      <div className="text-ink-muted text-base max-w-[56ch] leading-relaxed">
-        {t("hero.lede")}
-      </div>
+      <div className="max-w-prose text-base leading-relaxed text-ink-muted">{t('lede')}</div>
     </div>
-  );
+  )
 }

@@ -1,0 +1,8 @@
+{
+  "noCaption": "no caption",
+  "untitled": "Untitled",
+  "rating": "★ {value}",
+  "similarity": "sim {value}",
+  "matchesFound": "{count, plural, one {# match found} other {# matches found}}",
+  "matchCardLabel": "Archive match: {label}"
+}

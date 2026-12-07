@@ -1,20 +1,35 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   server: {
     port: 5180,
     strictPort: true,
-    open: true,
     proxy: {
-      "/chat": "http://127.0.0.1:8000",
-      "/health": "http://127.0.0.1:8000",
-      "/images": "http://127.0.0.1:8000",
+      '/chat': 'http://127.0.0.1:8000',
+      '/health': 'http://127.0.0.1:8000',
+      '/images': 'http://127.0.0.1:8000',
+    },
+  },
+  preview: {
+    port: 5180,
+    strictPort: true,
+    proxy: {
+      '/chat': 'http://127.0.0.1:8000',
+      '/health': 'http://127.0.0.1:8000',
+      '/images': 'http://127.0.0.1:8000',
     },
   },
   build: {
-    outDir: "../api/static",
+    outDir: '../api/static',
     emptyOutDir: true,
   },
-});
+})

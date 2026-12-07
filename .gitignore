@@ -1,10 +1,40 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
-.env
-.DS_Store
-catalog/
-frontend/node_modules/
-frontend/*.tsbuildinfo
+.pytest_cache/
+.ruff_cache/
 
+# Secrets and protected data (never commit)
+.env*
+!.env.example
+catalog/
 eval/results/
+
+# Node / pnpm
+node_modules/
+frontend/node_modules/
+
+# Build and tool output
+api/static/
+dist/
+out/
+build/
+*.log
+frontend/dist/
+*.tsbuildinfo
+
+# Test output
+coverage/
+frontend/coverage/
+playwright-report/
+frontend/playwright-report/
+test-results/
+frontend/test-results/
+
+# OS noise
+.DS_Store
+
+.next/
+next-env.d.ts
+.vercel/
