@@ -849,7 +849,7 @@
               <p>
                 <code>store.ts</code> keeps turns and a sending flag in memory without persistence
                 middleware. Each send snapshots role/content history, appends the user and loading
-                assistant turns, and calls <code>api/client.ts</code>. The client posts
+                assistant turns, and calls <code>services/api-client.ts</code>. The client posts
                 <code>{messages}</code> to <code>/chat</code>, parses JSON, and raises
                 <code>ChatApiError</code> for HTTP or parsing failures.
               </p>
@@ -1289,16 +1289,17 @@
                   <code>Textarea.tsx</code> primitives.
                 </li>
                 <li><code>frontend/src/lib/stores/store.ts</code>: conversation state.</li>
-                <li><code>frontend/src/api/</code>: HTTP client.</li>
+                <li><code>frontend/src/services/</code>: HTTP client.</li>
                 <li>
-                  <code>frontend/src/i18n/</code>, <code>frontend/messages/en/</code>: English text.
+                  <code>frontend/src/i18n/</code>, <code>frontend/messages/en/</code>: English text;
+                  <code>frontend/src/providers/</code> holds the <code>IntlProvider</code>.
                 </li>
                 <li>
                   <code>frontend/src/lib/</code>: class/color helpers and shared types (types.ts).
                 </li>
                 <li><code>frontend/public/favicon.svg</code>: shared icon.</li>
                 <li>
-                  <code>frontend/tests/</code>, colocated tests, <code>frontend/e2e/</code>: test
+                  <code>frontend/src/test/</code>, colocated tests, <code>frontend/e2e/</code>: test
                   support/coverage.
                 </li>
                 <li><code>frontend/scripts/</code>: Tailwind checker.</li>

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useChatStore } from './store'
-import { sendChat, ChatApiError } from '@/api/client'
+import { sendChat, ChatApiError } from '@/services/api-client'
 import type { ChatResponse } from '@/lib/types'
 
-vi.mock('@/api/client', () => ({
+vi.mock('@/services/api-client', () => ({
   ChatApiError: class ChatApiError extends Error {
     status: number
     constructor(status: number, message: string) {

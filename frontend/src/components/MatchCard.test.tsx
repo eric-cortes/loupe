@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { MatchCard } from './MatchCard'
 import type { Match } from '@/lib/types'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 const base: Match = {
   id: 0,

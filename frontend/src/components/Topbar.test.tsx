@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Topbar } from './Topbar'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('Topbar', () => {
   it('renders the brand and translated navigation', () => {

@@ -20,5 +20,5 @@
     },
     "types": ["vite/client", "vitest/globals"]
   },
-  "include": ["src", "tests", "vitest.setup.ts"]
+  "include": ["src", "vitest.setup.ts"]
 }

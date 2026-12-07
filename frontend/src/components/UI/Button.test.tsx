@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createRef } from 'react'
 import userEvent from '@testing-library/user-event'
 import { Button } from './Button'
-import { renderWithIntl } from '../../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('Button', () => {
   it('accepts a ref prop and a className function', () => {

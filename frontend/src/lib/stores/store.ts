@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { sendChat, ChatApiError } from '@/api/client'
+import { sendChat, ChatApiError } from '@/services/api-client'
 import type { Turn } from '@/lib/types'
 
 let nextId = 0

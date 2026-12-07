@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Hero } from './Hero'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('Hero', () => {
   it('renders the translated heading and lede', () => {

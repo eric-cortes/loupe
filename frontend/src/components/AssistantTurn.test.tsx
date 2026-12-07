@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { AssistantTurn } from './AssistantTurn'
 import type { Turn } from '@/lib/types'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('AssistantTurn', () => {
   it('announces loading with a status role', () => {

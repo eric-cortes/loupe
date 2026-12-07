@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { sendChat, ChatApiError } from './client'
+import { sendChat, ChatApiError } from './api-client'
 import type { ChatResponse } from '@/lib/types'
 
 function mockFetchOnce(status: number, body: string) {

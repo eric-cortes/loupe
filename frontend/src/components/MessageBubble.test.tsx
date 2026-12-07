@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { MessageBubble } from './MessageBubble'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('MessageBubble', () => {
   it('renders the message content', () => {

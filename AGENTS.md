@@ -15,7 +15,7 @@ FastAPI API serves both `/chat` and the built frontend from `api/static`.
 ## Commands
 
 - This is a **pnpm workspace**. Use pnpm only (`pnpm`, `pnpm exec`, `pnpm dlx`); never npm, npx or yarn. Node 26 comes
-  from `.nvmrc`; pnpm 12.25.1 is pinned via `packageManager` in both package manifests.
+  from `.nvmrc`; pnpm 12.26.0 is pinned via `packageManager` in both package manifests.
   `pnpm-workspace.yaml` uses `allowBuilds` for esbuild and lefthook.
 - Install: `pnpm install --frozen-lockfile` (CI) / `pnpm install` (local).
 - Dev frontend: `pnpm dev` (Vite on :5173, proxies `/chat` and `/health` to the API on :8000).

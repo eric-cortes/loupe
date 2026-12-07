@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Thread } from './Thread'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('Thread', () => {
   it('is an accessible log region', () => {

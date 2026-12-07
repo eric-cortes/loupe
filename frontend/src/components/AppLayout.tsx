@@ -1,6 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
-import { AppIntlProvider } from '@/i18n/provider'
+import { AppIntlProvider } from '@/providers/IntlProvider'
 
 export function AppLayout() {
   return (

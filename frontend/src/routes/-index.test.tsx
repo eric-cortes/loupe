@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Route } from './index'
 import { useChatStore } from '@/lib/stores/store'
-import { renderWithIntl } from '../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 const ChatPage = Route.options.component!
 

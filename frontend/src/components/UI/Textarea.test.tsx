@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createRef } from 'react'
 import userEvent from '@testing-library/user-event'
 import { Textarea } from './Textarea'
-import { renderWithIntl } from '../../../tests/test-providers'
+import { renderWithIntl } from '@/test/test-providers'
 
 describe('Textarea', () => {
   it('accepts a ref and native props while preserving value callbacks', async () => {
