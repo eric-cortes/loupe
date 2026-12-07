@@ -36,7 +36,7 @@ const success: ChatResponse = {
 
 describe('useChatStore', () => {
   beforeEach(() => {
-    useChatStore.setState({ turns: [], sending: false })
+    useChatStore.setState({ turns: [], sending: false, selectedMatch: null })
     mockedSend.mockReset()
   })
 
@@ -46,11 +46,14 @@ describe('useChatStore', () => {
     expect(mockedSend).not.toHaveBeenCalled()
   })
 
-  it('appends user and assistant turns and fills the answer on success', async () => {
+  it('replaces the turns with the new user and assistant turns on success', async () => {
     mockedSend.mockResolvedValueOnce(success)
-    await useChatStore.getState().sendMessage('warm travel campaign')
+    await useChatStore.getState().sendMessage('first brief')
+    mockedSend.mockResolvedValueOnce(success)
+    await useChatStore.getState().sendMessage('second brief')
     const { turns, sending } = useChatStore.getState()
-    expect(turns[0]).toMatchObject({ role: 'user', content: 'warm travel campaign' })
+    expect(turns).toHaveLength(2)
+    expect(turns[0]).toMatchObject({ role: 'user', content: 'second brief' })
     expect(turns[1]).toMatchObject({
       role: 'assistant',
       content: success.answer,
@@ -58,6 +61,29 @@ describe('useChatStore', () => {
     })
     expect(turns[1].loading).toBe(false)
     expect(sending).toBe(false)
+  })
+
+  it('sends only the trimmed current message, with no history', async () => {
+    mockedSend.mockResolvedValueOnce(success)
+    await useChatStore.getState().sendMessage('first brief')
+    mockedSend.mockResolvedValueOnce(success)
+    await useChatStore.getState().sendMessage('second brief')
+    expect(mockedSend).toHaveBeenLastCalledWith([{ role: 'user', content: 'second brief' }])
+  })
+
+  it('selects and deselects a match', () => {
+    const match = success.matches[0]
+    useChatStore.getState().selectMatch(match)
+    expect(useChatStore.getState().selectedMatch).toBe(match)
+    useChatStore.getState().selectMatch(null)
+    expect(useChatStore.getState().selectedMatch).toBeNull()
+  })
+
+  it('resets the selected match when a new search is sent', async () => {
+    mockedSend.mockReturnValueOnce(new Promise(() => {}))
+    useChatStore.setState({ selectedMatch: success.matches[0] })
+    await useChatStore.getState().sendMessage('another brief')
+    expect(useChatStore.getState().selectedMatch).toBeNull()
   })
 
   it('records a status and message on API failure', async () => {

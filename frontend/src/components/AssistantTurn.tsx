@@ -31,7 +31,9 @@ export function AssistantTurn({ turn }: { turn: Turn }) {
   if (turn.loading) {
     return (
       <div className="motion-safe:animate-rise">
-        <Dots />
+        <div className="mx-auto max-w-6xl px-6 sm:px-10">
+          <Dots />
+        </div>
       </div>
     )
   }
@@ -39,37 +41,45 @@ export function AssistantTurn({ turn }: { turn: Turn }) {
   if (turn.error) {
     return (
       <div className="motion-safe:animate-rise">
-        <span role="alert">
-          <span className="sr-only">{tError('errorAnnouncement')}</span>
-          <span className="text-sm text-danger">
-            {turn.error.status === 0
-              ? tError('network')
-              : tError('server', { status: turn.error.status })}
+        <div className="mx-auto max-w-6xl px-6 sm:px-10">
+          <span role="alert">
+            <span className="sr-only">{tError('errorAnnouncement')}</span>
+            <span className="text-sm text-danger">
+              {turn.error.status === 0
+                ? tError('network')
+                : tError('server', { status: turn.error.status })}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
     )
   }
 
   return (
     <div className="motion-safe:animate-rise">
-      <div className="mb-5 max-w-prose font-serif text-xl leading-relaxed font-normal">
-        {turn.content}
+      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+        <div className="mb-5 max-w-prose font-serif text-xl leading-relaxed font-normal">
+          {turn.content}
+        </div>
       </div>
 
-      {turn.structured_calls && turn.structured_calls.length > 0 && (
-        <div className="mb-5 rounded-lg border border-brand-soft bg-brand/5 px-3 py-2.5 font-mono text-xs whitespace-pre-wrap text-brand-ink">
-          {tInspector('title')}
-          {'\n'}
-          {JSON.stringify(turn.structured_calls, null, 2)}
+      {turn.matches && turn.matches.length > 0 && (
+        <div className="px-6 sm:px-10">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            {turn.matches.map(m => (
+              <MatchCard key={m.id} match={m} />
+            ))}
+          </div>
         </div>
       )}
 
-      {turn.matches && turn.matches.length > 0 && (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {turn.matches.map(m => (
-            <MatchCard key={m.id} match={m} />
-          ))}
+      {turn.structured_calls && turn.structured_calls.length > 0 && (
+        <div className="mx-auto mt-5 max-w-6xl px-6 sm:px-10">
+          <div className="rounded-lg border border-brand-soft bg-brand/5 px-3 py-2.5 font-mono text-xs whitespace-pre-wrap text-brand-ink">
+            {tInspector('title')}
+            {'\n'}
+            {JSON.stringify(turn.structured_calls, null, 2)}
+          </div>
         </div>
       )}
       <span className="sr-only">

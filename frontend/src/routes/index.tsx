@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl'
 import { Topbar } from '@/components/Topbar'
 import { Hero } from '@/components/Hero'
 import { Thread } from '@/components/Thread'
+import { DetailPane } from '@/components/DetailPane'
 import { Composer } from '@/components/Composer'
 
 export const Route = createFileRoute('/')({ component: ChatPage })
@@ -30,11 +31,12 @@ function ChatPage() {
       <meta name="description" content={tMetadata('description')} />
       <Topbar />
       <Hero />
-      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+      <div className="pb-40">
         <Thread />
         <Composer />
         <div ref={endRef} aria-hidden="true" />
       </div>
+      <DetailPane />
     </main>
   )
 }

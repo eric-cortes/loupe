@@ -21,26 +21,33 @@ export function Composer() {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      aria-label={t('label')}
-      className="sticky bottom-0 flex gap-2.5 bg-linear-to-b from-transparent to-canvas to-30% pb-7 pt-5"
-    >
-      <Textarea
-        ref={textareaRef}
-        rows={2}
-        name="brief"
-        value={text}
-        onValueChange={setText}
-        placeholder={t('placeholder')}
-        label={t('label')}
-        instructions={t('instructions')}
-        disabled={sending}
-        className="flex-1"
-      />
-      <Button type="submit" size="lg" loadingLabel={t('sending')} loading={sending}>
-        {t('send')}
-      </Button>
-    </form>
+    <div className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-b from-transparent to-canvas to-30%">
+      <form
+        onSubmit={submit}
+        aria-label={t('label')}
+        className="mx-auto flex max-w-6xl gap-2.5 px-6 pt-5 pb-7 sm:px-10"
+      >
+        <Textarea
+          ref={textareaRef}
+          rows={2}
+          name="brief"
+          value={text}
+          onValueChange={setText}
+          onKeyDown={e => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            e.currentTarget.form?.requestSubmit()
+          }}
+          placeholder={t('placeholder')}
+          label={t('label')}
+          instructions={t('instructions')}
+          disabled={sending}
+          className="flex-1"
+        />
+        <Button type="submit" size="lg" loadingLabel={t('sending')} loading={sending}>
+          {t('send')}
+        </Button>
+      </form>
+    </div>
   )
 }

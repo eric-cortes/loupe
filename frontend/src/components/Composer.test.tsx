@@ -19,24 +19,24 @@ describe('Composer', () => {
     const textarea = getByRole('textbox')
     expect(textarea).toHaveAccessibleName('Describe the images you need')
     expect(textarea).toHaveAttribute('placeholder')
-    expect(textarea).toHaveAccessibleDescription('Use the send button to submit your brief.')
+    expect(textarea).toHaveAccessibleDescription('Press Enter to send, Shift+Enter for a new line.')
   })
 
-  it('submits on button press and clears the textarea', async () => {
+  it('submits on Enter and clears the textarea', async () => {
     const user = userEvent.setup()
     const sendSpy = vi.spyOn(useChatStore.getState(), 'sendMessage').mockResolvedValue()
     const { getByRole } = renderWithIntl(<Composer />)
-    await user.type(getByRole('textbox'), 'warm travel frames')
-    await user.click(getByRole('button', { name: 'Send' }))
+    const textarea = getByRole('textbox')
+    await user.type(textarea, 'warm travel frames{Enter}')
     expect(sendSpy).toHaveBeenCalledWith('warm travel frames')
-    expect(getByRole('textbox')).toHaveValue('')
+    expect(textarea).toHaveValue('')
   })
 
-  it('adds a newline on Enter without submitting', async () => {
+  it('adds a newline on Shift+Enter without submitting', async () => {
     const user = userEvent.setup()
     const sendSpy = vi.spyOn(useChatStore.getState(), 'sendMessage').mockResolvedValue()
     const { getByRole } = renderWithIntl(<Composer />)
-    await user.type(getByRole('textbox'), 'warm{Enter}travel')
+    await user.type(getByRole('textbox'), 'warm{Shift>}{Enter/}{/Shift}travel')
     expect(getByRole('textbox')).toHaveValue('warm\ntravel')
     expect(sendSpy).not.toHaveBeenCalled()
   })

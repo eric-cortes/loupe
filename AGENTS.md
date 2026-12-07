@@ -18,7 +18,7 @@ FastAPI API serves both `/chat` and the built frontend from `api/static`.
   from `.nvmrc`; pnpm 12.26.0 is pinned via `packageManager` in both package manifests.
   `pnpm-workspace.yaml` uses `allowBuilds` for esbuild and lefthook.
 - Install: `pnpm install --frozen-lockfile` (CI) / `pnpm install` (local).
-- Dev frontend: `pnpm dev` (Vite on :5173, proxies `/chat` and `/health` to the API on :8000).
+- Dev frontend: `pnpm dev` (Vite on :5180, proxies `/chat`, `/health` and `/images` to the API on :8000).
 - Build frontend (outputs to `api/static`): `pnpm build`.
 - Lint / fix lint: `pnpm lint` / `pnpm lint:fix`.
 - Format / check format: `pnpm format` / `pnpm format:check` (Prettier, no semicolons,
@@ -34,7 +34,7 @@ FastAPI API serves both `/chat` and the built frontend from `api/static`.
   pre-push runs `validate`.
 - ESLint: `frontend/eslint.config.mjs`; Vitest setup: `frontend/vitest.setup.ts`.
 - Playwright uses dev locally and build + preview in CI; CI reports HTML (never auto-open)
-  and list output. Preview uses port 5173 and the same API proxies as dev.
+  and list output. Preview uses port 5180 and the same API proxies as dev.
 - CI jobs: `validate` (Lint, typecheck, test, build; install → validate → Playwright Chromium install → test → build), `python`, `actionlint` (Lint workflows),
   `secret-scan` (Secret scan (gitleaks)), `e2e` (E2E). Checkout, setup-node, setup-python,
   and upload-artifact use v7; pnpm/action-setup uses v6. Tool images: actionlint 1.7.12,

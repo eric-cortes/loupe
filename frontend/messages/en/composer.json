@@ -1,6 +1,6 @@
 {
   "label": "Describe the images you need",
-  "instructions": "Use the send button to submit your brief.",
+  "instructions": "Press Enter to send, Shift+Enter for a new line.",
   "placeholder": "e.g. we need images for a travel campaign, warm tones should dominate",
   "send": "Send",
   "sending": "Sending"

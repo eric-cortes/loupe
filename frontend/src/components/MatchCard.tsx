@@ -1,10 +1,15 @@
+import { useState } from 'react'
 import type { Match } from '@/lib/types'
 import { cn, type ClassValue } from '@/lib/cn'
 import { colorClassFor } from '@/lib/color-class'
+import { useChatStore } from '@/lib/stores/store'
 import { useTranslations } from 'use-intl'
 
 export function MatchCard({ match }: { match: Match }) {
   const t = useTranslations('match')
+  const selectMatch = useChatStore(s => s.selectMatch)
+  const selected = useChatStore(s => s.selectedMatch?.id === match.id)
+  const [failed, setFailed] = useState(false)
   const label = match.collections?.[0] || match.camera_model || t('untitled')
   const fileName = match.file_path.split('/').pop()
 
@@ -16,14 +21,28 @@ export function MatchCard({ match }: { match: Match }) {
   ].filter((p): p is string => Boolean(p))
 
   return (
-    <div
+    <button
+      type="button"
       aria-label={t('matchCardLabel', { label })}
+      aria-pressed={selected}
+      onClick={() => selectMatch(selected ? null : match)}
       className={cn(
-        'relative flex aspect-4/5 flex-col justify-end overflow-hidden rounded-xl p-4',
+        'relative flex aspect-4/5 w-full cursor-pointer flex-col justify-end overflow-hidden rounded-xl p-4 text-left',
         'motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-102',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action',
+        selected && 'ring-2 ring-action',
         colorClassFor(match.id) as ClassValue
       )}
     >
+      {!failed && (
+        <img
+          src={`/images/${match.id}/preview?size=thumb`}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      )}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-40% to-black/75"
@@ -54,6 +73,6 @@ export function MatchCard({ match }: { match: Match }) {
           </span>
         ))}
       </div>
-    </div>
+    </button>
   )
 }

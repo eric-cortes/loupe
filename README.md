@@ -18,7 +18,7 @@ distributed here and remains © Eric Cortes, all rights reserved.
 ## Stack
 
 - **Postgres + pgvector** — metadata, keywords, collections, and embeddings in one schema
-- **LangChain (`create_agent`) + OpenAI (`gpt-4o-mini`)** — the curator agent: decomposes a brief into a `search_archive` tool call (semantic query + EXIF/keyword/collection filters), then answers grounded only in what was retrieved
+- **LangChain (`create_agent`) + OpenAI (`gpt-4o-mini`)** — two-agent pipeline: a _planner_ agent (`agents/planner.py`) decomposes a brief into `search_archive` tool calls (semantic query + EXIF/keyword/collection filters); a _curator_ agent (`agents/curator.py`) answers grounded only in what was retrieved, or hands refinement instructions back to the planner for one more round if the results are too thin — orchestrated in `agents/orchestrator.py`
 - **FastAPI + Vite/React/Tailwind 4/Base UI chat UI** — `/chat` endpoint, conversation history kept client-side; English-only UI text lives in `frontend/messages/en/` (use-intl JSON, one namespace per page part)
 - **Docker Compose** — Postgres + API for local dev
 - **GitHub Actions CI** — frontend validation (typecheck, ESLint, Prettier, Tailwind), separate Vitest tests, Python ruff + pytest against Postgres, actionlint, gitleaks, and Playwright E2E for PRs into `main`
@@ -31,7 +31,7 @@ distributed here and remains © Eric Cortes, all rights reserved.
 - Metadata ingestion from the `.lrcat` catalog — done, verified against a real production catalog (`ingest/lrcat_reader.py`)
 - Baseline keyword-retrieval eval (full-text search, no ML) — done, see `eval/results/keyword_retrieval_baseline.csv`
 - Caption/keyword text embeddings (OpenAI) + pgvector semantic search — implemented (`ingest/embed_captions.py`), not yet run against the live archive
-- Curator chat agent + FastAPI + Docker + CI — implemented and tested; needs an API key for the configured LLM provider (OpenAI by default) to actually call the model
+- Planner/curator agent pipeline + FastAPI + Docker + CI — implemented and tested (orchestration logic covered by mocked unit tests in `tests/test_orchestrator.py`); needs an API key for the configured LLM provider (OpenAI by default) to actually call the model
 - SigLIP image embeddings (real pixel access, not just captions) — blocked on source images not currently being mounted/accessible
 
 ## Repository layout
@@ -40,7 +40,7 @@ distributed here and remains © Eric Cortes, all rights reserved.
 - Git hooks: `lefthook.yaml` (installed by `pnpm prepare`), blocking catalog/eval-output/`.env` paths and scanning staged diffs for secret patterns, plus staged Prettier/ESLint fixes and a pre-push `pnpm validate`.
 - Prepare runs `git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0; lefthook install`. Sequential pre-commit commands are `commit-safety`, `format`, `lint-fix`, `tailwind`; pre-push runs `validate`.
 - ESLint configuration: `frontend/eslint.config.mjs`; Vitest setup: `frontend/vitest.setup.ts`.
-- Playwright starts dev locally and builds then previews in CI on :5173 with the same API proxies. CI reporters are HTML (`open: never`) and list; local output uses list.
+- Playwright starts dev locally and builds then previews in CI on :5180 with the same API proxies. CI reporters are HTML (`open: never`) and list; local output uses list.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Run from the repository root (pnpm only — no npm/yarn):
 
 ```
 pnpm install            # install workspace dependencies
-pnpm dev                # Vite dev server on :5173 (proxies /chat and /health to :8000)
+pnpm dev                # Vite dev server on :5180 (proxies /chat, /health and /images to :8000)
 pnpm build              # build the frontend into api/static/
 pnpm start              # preview the built frontend
 pnpm lint               # ESLint (pnpm lint:fix to autofix)
@@ -78,8 +78,8 @@ pnpm install && pnpm build   # builds into api/static/
 
 Open http://localhost:8000
 
-For frontend development with hot reload, run `pnpm dev` (port 5173) alongside
-the API on port 8000 — Vite proxies `/chat` and `/health` to it. Rerun
+For frontend development with hot reload, run `pnpm dev` (port 5180) alongside
+the API on port 8000 — Vite proxies `/chat`, `/health` and `/images` to it. Rerun
 `pnpm build` to refresh `api/static/` for the single-origin FastAPI setup.
 
 ## Frontend behavior

@@ -484,7 +484,7 @@
         <p class="intro">
           For people selecting editorial photography from the photographer's archive, and developers
           maintaining its search tools. The browser chat runs at <code>/</code>; the local API runs
-          on port 8000, with a separate development frontend on 5173.
+          on port 8000, with a separate development frontend on 5180.
         </p>
         <p class="intro">
           Plain-language briefs express creative intent beyond literal keywords.
@@ -805,8 +805,8 @@
                 input or duplicate sends, clears the draft, and restores textarea focus after
                 completion. Textarea and submit button disable while sending. Button uses
                 loadingLabel and overlapping grid labels to keep Send / Sending dimensions stable.
-                There is no custom Enter-to-submit textarea handler; the submit button supports
-                keyboard activation.
+                Enter submits the form (Shift+Enter inserts a newline, and Enter is ignored while a
+                composition is in progress); the submit button also supports keyboard activation.
               </p>
               <p class="small">
                 <b>Uses:</b> <span class="t">React</span>, <span class="t">Base UI</span>
@@ -819,8 +819,10 @@
               <p>
                 <code>Thread</code> is a polite live log. <code>MessageBubble</code> renders user
                 text; <code>AssistantTurn</code> shows thinking status, a friendly error alert, or
-                answer text with structured-call JSON and match cards. Responses arrive as complete
-                JSON, without streaming.
+                answer text with structured-call JSON and match cards. Each send starts a single
+                search: previous turns are replaced by the new user turn and a loading assistant
+                turn, and only that message is posted to the API — no client history. Responses
+                arrive as complete JSON, without streaming.
               </p>
               <p class="small"><b>Uses:</b> <span class="t">React</span></p>
             </section>
@@ -830,9 +832,12 @@
               <h2>Inspect matching frames</h2>
               <p>
                 <code>MatchCard</code> shows a collection/camera label, filename, caption, camera,
-                rating, similarity, and up to two keyword pills. Backgrounds are deterministic theme
-                colors based on record ID; cards do not load photo thumbnails or open a photo
-                viewer.
+                rating, similarity, and up to two keyword pills. Cards are buttons that load a
+                Lightroom preview thumbnail from <code>/images/{id}/preview?size=thumb</code> and
+                fall back to a deterministic theme color based on record ID when the image fails.
+                Selecting a card opens a non-modal detail pane with the full preview, path, caption,
+                camera, captured date, rating, similarity, keywords, and collections; Close or
+                Escape dismisses it.
               </p>
               <p class="small">
                 <b>Uses:</b> <span class="t">Tailwind CSS</span>, <span class="t">use-intl</span>
@@ -848,10 +853,11 @@
               <h2>Browser → API</h2>
               <p>
                 <code>store.ts</code> keeps turns and a sending flag in memory without persistence
-                middleware. Each send snapshots role/content history, appends the user and loading
-                assistant turns, and calls <code>services/api-client.ts</code>. The client posts
-                <code>{messages}</code> to <code>/chat</code>, parses JSON, and raises
-                <code>ChatApiError</code> for HTTP or parsing failures.
+                middleware. Each send replaces the turns with the new user turn and a loading
+                assistant turn (single search, no history), clears the selected match, and calls
+                <code>services/api-client.ts</code>. The client posts that one message to
+                <code>/chat</code>, parses JSON, and raises <code>ChatApiError</code> for HTTP or
+                parsing failures.
               </p>
               <p class="small"><b>Uses:</b> <span class="t">zustand</span>, browser fetch</p>
             </section>
@@ -861,9 +867,12 @@
               <h2>API → agent</h2>
               <p>
                 <code>api/main.py</code> validates messages and calls <code>run_conversation</code>.
-                A new <span class="m">curator agent</span> is built for each request with
-                <code class="model">gpt-4o-mini</code>, temperature 0, and the archive search tool.
-                Earlier turns arrive from the browser; the server does not store a chat session.
+                A two-agent pipeline runs per request: a <span class="m">planner agent</span>
+                (<code>agents/planner.py</code>) turns the brief into
+                <code>search_archive</code> tool calls, and a <span class="m">curator agent</span>
+                (<code>agents/curator.py</code>) answers grounded in what was retrieved or hands
+                refinement instructions back for one more round, orchestrated in
+                <code>agents/orchestrator.py</code>. The server does not store a chat session.
               </p>
               <p class="small">
                 <b>Uses:</b> <span class="t">FastAPI</span>, <span class="t">Pydantic</span>,
@@ -1115,10 +1124,10 @@
               <span class="num">2</span>
               <h2>Development frontend</h2>
               <p>
-                <code>pnpm dev</code> starts the frontend on 5173, proxying <code>/chat</code> and
-                <code>/health</code> to <code>127.0.0.1:8000</code>. Run the API separately. The
-                <code>@</code> alias points to <code>frontend/src</code>.
-                <code>pnpm start</code> and <code>pnpm preview</code> invoke preview on port 5173
+                <code>pnpm dev</code> starts the frontend on 5180, proxying <code>/chat</code>,
+                <code>/health</code> and <code>/images</code> to <code>127.0.0.1:8000</code>. Run
+                the API separately. The <code>@</code> alias points to <code>frontend/src</code>.
+                <code>pnpm start</code> and <code>pnpm preview</code> invoke preview on port 5180
                 with strict port binding and the same API proxies.
               </p>
               <p class="small">
@@ -1309,7 +1318,10 @@
               <h2>Archive and server</h2>
               <ul>
                 <li><code>api/main.py</code>: API/static serving.</li>
-                <li><code>agents/query_planner.py</code>: conversational agent.</li>
+                <li>
+                  <code>agents/planner.py</code>, <code>agents/curator.py</code>,
+                  <code>agents/orchestrator.py</code>: two-agent pipeline.
+                </li>
                 <li><code>agents/search_tool.py</code>: archive retrieval.</li>
                 <li><code>ingest/lrcat_reader.py</code>: metadata import.</li>
                 <li><code>ingest/embed_captions.py</code>: text embedding.</li>
