@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DetailPane } from './DetailPane'
 import { useChatStore } from '@/lib/stores/store'
@@ -32,7 +33,10 @@ describe('DetailPane', () => {
     const { getByRole, getByText, getAllByText } = renderWithIntl(<DetailPane />)
     expect(getByRole('dialog')).toBeInTheDocument()
     expect(getByRole('dialog')).toHaveTextContent('IMG_0003.jpg')
-    expect(getByRole('img')).toHaveAttribute('src', '/images/3/preview?size=full')
+    expect(getByRole('dialog').querySelector('img')).toHaveAttribute(
+      'src',
+      '/images/3/preview?size=full'
+    )
     expect(getByText('photos/2023/IMG_0003.jpg')).toBeInTheDocument()
     expect(getByText('Fog rolling over the headland')).toBeInTheDocument()
     expect(getByText('Fujifilm X100V')).toBeInTheDocument()
@@ -73,7 +77,7 @@ describe('DetailPane', () => {
   it('shows the fallback color block when the preview fails', () => {
     useChatStore.setState({ selectedMatch: match })
     const { getByRole } = renderWithIntl(<DetailPane />)
-    getByRole('img').dispatchEvent(new Event('error', { bubbles: false }))
+    fireEvent.error(getByRole('dialog').querySelector('img')!)
     // The failed image hides and only the color block remains.
     expect(document.querySelector('img[src*="/images/3/preview"]')).toBeNull()
   })

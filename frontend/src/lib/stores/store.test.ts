@@ -79,10 +79,10 @@ describe('useChatStore', () => {
     expect(useChatStore.getState().selectedMatch).toBeNull()
   })
 
-  it('resets the selected match when a new search is sent', async () => {
+  it('resets the selected match when a new search is sent', () => {
     mockedSend.mockReturnValueOnce(new Promise(() => {}))
     useChatStore.setState({ selectedMatch: success.matches[0] })
-    await useChatStore.getState().sendMessage('another brief')
+    void useChatStore.getState().sendMessage('another brief')
     expect(useChatStore.getState().selectedMatch).toBeNull()
   })
 

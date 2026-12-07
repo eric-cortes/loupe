@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MatchCard } from './MatchCard'
 import { useChatStore } from '@/lib/stores/store'
@@ -67,7 +68,7 @@ describe('MatchCard', () => {
   it('hides the thumb and keeps the color block when the preview fails', () => {
     const { getByLabelText, container } = renderWithIntl(<MatchCard match={base} />)
     const card = getByLabelText('Archive match: travel')
-    card.querySelector('img')!.dispatchEvent(new Event('error', { bubbles: false }))
+    fireEvent.error(card.querySelector('img')!)
     expect(container.querySelector('img')).toBeNull()
     expect(card.className).toContain('bg-match-')
   })

@@ -15,6 +15,6 @@ describe('AppIntlProvider', () => {
         <Message />
       </AppIntlProvider>
     )
-    expect(screen.getByText('Use the send button to submit your brief.')).toBeInTheDocument()
+    expect(screen.getByText('Press Enter to send, Shift+Enter for a new line.')).toBeInTheDocument()
   })
 })
